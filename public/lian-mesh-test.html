@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07142f">
+<title>اختبار Rig ليان | Mazen Avatar Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#07142f;--panel:#102044;--line:#31558b;--muted:#b9c9e9}
+*{box-sizing:border-box}body{margin:0;padding:14px;min-height:100vh;background:radial-gradient(ellipse at 50% 5%,#163e83,#07142f 72%);font-family:system-ui,sans-serif;color:#f5f8ff}
+main{max-width:760px;margin:auto}.head{text-align:center;margin:8px 0 14px}.head h1{font-size:clamp(21px,4vw,29px);margin:0 0 6px}.head p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.stage{height:min(58vh,560px);min-height:340px;border:1px solid #4779cf;border-radius:20px;background:radial-gradient(ellipse at 50% 35%,#1c3c70,#07142f 75%);overflow:hidden;position:relative}
+mesh-avatar{display:block;width:100%;height:100%}
+.status{position:absolute;top:10px;right:10px;z-index:2;border:1px solid #ffffff33;border-radius:30px;background:#07142fdd;padding:7px 11px;font-size:12px}
+.panel{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:15px;background:#102044eF}.panel h2{font-size:15px;margin:0 0 8px}.panel p{font-size:13px;color:var(--muted);line-height:1.8;margin:6px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.btn,.file{display:flex;justify-content:center;align-items:center;min-height:46px;padding:10px;border:1px solid #4779b9;border-radius:12px;background:#183660;color:#fff;font:inherit;font-size:13px;text-align:center;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#1269b7,#2854a6)}.btn.stop{background:#46283a;border-color:#86506d}.btn:disabled{opacity:.4;cursor:not-allowed}input[type=file]{display:none}.line{font-size:13px;color:#d8eaff;line-height:1.7;min-height:24px;margin-top:8px}.note{border-right:3px solid #55baff;background:#ffffff08;border-radius:8px;padding:9px 11px;font-size:13px;line-height:1.8}
+audio{width:100%;margin-top:8px}
+@media(max-width:480px){body{padding:9px}.stage{min-height:300px;height:52vh}.controls{gap:7px}.btn,.file{font-size:12px;padding:8px}}
+</style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/mesh-avatar-element@0/dist/standalone.js"></script>
+</head>
+<body><main>
+<header class="head"><h1>اختبار محرك ليان ثنائي الأبعاد</h1><p>صفحة تجريبية مستقلة داخل المختبر — لا تتصل بمنصة مازن الرئيسية</p></header>
+<section class="stage"><mesh-avatar id="avatar"></mesh-avatar><div class="status" id="state">بانتظار ملف الأفاتار</div></section>
+<section class="panel"><h2>1 — تحميل ملف الأفاتار</h2><p>حمّل ملف .mavatar المُصدّر من Mesh Avatar Studio. لا يوجد ملف Rig جاهز لليان في المستودع حالياً؛ هذه الصفحة هي مشغّل اختبار للملف عندما يصبح جاهزاً.</p>
+<div class="controls"><label class="file">📦 اختيار ملف MAvatar<input id="avatarFile" type="file" accept=".mavatar,application/octet-stream"></label><button class="btn" id="resetBtn" disabled>إزالة الأفاتار</button></div><div class="line" id="avatarStatus">لم يتم تحميل ملف بعد.</div></section>
+<section class="panel"><h2>2 — اختبار حركة الفم من الصوت</h2><div class="controls"><label class="file">🎵 اختيار ملف صوت<input id="audioFile" type="file" accept="audio/*"></label><button class="btn primary" id="playBtn" disabled>▶ تشغيل ومزامنة</button><button class="btn primary" id="micBtn" disabled>🎙️ تشغيل الميكروفون</button><button class="btn stop" id="stopBtn" disabled>■ إيقاف الصوت</button></div><audio id="player" controls hidden></audio><div class="line" id="audioStatus">حمّل ملف MAvatar أولاً لتفعيل اختبارات الصوت.</div></section>
+<section class="panel"><h2>حدود الاختبار</h2><div class="note">هذا المشغّل لا يصنع Rig من الصورة تلقائياً. يجب أولاً تجهيز طبقات الوجه والعينين والفم وحركات الرأس وتصديرها من Studio. اختبار الصوت هنا محلي فقط؛ لا يثبت بعد ربط صوت Gemini Live الوارد. استخدم HTTPS أو localhost للسماح بالميكروفون.</div></section>
+</main>
+<script>
+const avatar=document.getElementById('avatar'),state=document.getElementById('state');
+const avatarFile=document.getElementById('avatarFile'),audioFile=document.getElementById('audioFile');
+const playBtn=document.getElementById('playBtn'),micBtn=document.getElementById('micBtn'),stopBtn=document.getElementById('stopBtn'),resetBtn=document.getElementById('resetBtn');
+const player=document.getElementById('player'),avatarStatus=document.getElementById('avatarStatus'),audioStatus=document.getElementById('audioStatus');
+let avatarUrl='',audioUrl='',micStream=null,loaded=false;
+function setState(t){state.textContent=t}
+function stopAudio(){player.pause();player.currentTime=0;if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}stopBtn.disabled=true;micBtn.textContent='🎙️ تشغيل الميكروفون';if(loaded){try{avatar.disconnectAudio?.()}catch(e){}}}
+avatarFile.addEventListener('change',async()=>{const f=avatarFile.files?.[0];if(!f)return;stopAudio();if(avatarUrl)URL.revokeObjectURL(avatarUrl);avatarUrl=URL.createObjectURL(f);avatar.setAttribute('src',avatarUrl);setState('يتم تحميل الأفاتار…');avatarStatus.textContent='جارٍ تحميل '+f.name;try{await customElements.whenDefined('mesh-avatar');await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('انتهت مهلة التحميل')),20000);avatar.addEventListener('load',()=>{clearTimeout(timer);resolve()},{once:true});avatar.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('تعذر قراءة ملف الأفاتار'))},{once:true});});loaded=true;playBtn.disabled=false;micBtn.disabled=false;resetBtn.disabled=false;setState('الأفاتار جاهز');avatarStatus.textContent='تم تحميل الملف. اختبر الرمش والحركة التلقائية ثم الصوت.';audioStatus.textContent='يمكنك الآن اختيار تسجيل أو تشغيل الميكروفون.';}catch(e){loaded=false;setState('تعذر تحميل الملف');avatarStatus.textContent='فشل التحميل: '+e.message+' — تأكد أنه ملف MAvatar صالح صادر من Studio.';}});
+audioFile.addEventListener('change',()=>{const f=audioFile.files?.[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);player.src=audioUrl;player.hidden=false;audioStatus.textContent='تم تجهيز '+f.name;});
+playBtn.addEventListener('click',async()=>{if(!loaded||!audioUrl)return;stopAudio();try{avatar.connectAudio(player);await player.play();stopBtn.disabled=false;audioStatus.textContent='الصوت يعمل — تتم تغذية محرك الأفاتار من عنصر الصوت.';}catch(e){audioStatus.textContent='تعذر بدء التشغيل: '+e.message;}});
+micBtn.addEventListener('click',async()=>{if(!loaded)return;if(micStream){stopAudio();audioStatus.textContent='تم إيقاف الميكروفون.';return;}try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});avatar.connectAudio(micStream);micBtn.textContent='■ إيقاف الميكروفون';stopBtn.disabled=false;audioStatus.textContent='الميكروفون يعمل محلياً — تحدث لاختبار حركة الفم.';}catch(e){micStream=null;audioStatus.textContent='تعذر تشغيل الميكروفون: '+e.message;}});
+stopBtn.addEventListener('click',()=>{stopAudio();audioStatus.textContent='تم إيقاف الصوت والميكروفون.';});
+resetBtn.addEventListener('click',()=>{stopAudio();avatar.removeAttribute('src');loaded=false;playBtn.disabled=true;micBtn.disabled=true;resetBtn.disabled=true;setState('بانتظار ملف الأفاتار');avatarStatus.textContent='تمت إزالة الملف.';});
+player.addEventListener('ended',()=>{stopBtn.disabled=true;audioStatus.textContent='انتهى التسجيل.';});
+window.addEventListener('beforeunload',()=>{stopAudio();if(avatarUrl)URL.revokeObjectURL(avatarUrl);if(audioUrl)URL.revokeObjectURL(audioUrl);});
+</script></body></html>
