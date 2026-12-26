@@ -40,6 +40,14 @@ jobs:
           cd /tmp/mesh-avatar-studio
           npm ci
           npx playwright install --with-deps chromium
+          # Use a reproducible calibration layout so its visual reading can be independently scored.
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("tools/vision-check.py")
+          s = p.read_text()
+          s = s.replace("rng = random.SystemRandom()", "rng = random.Random(20261226)")
+          p.write_text(s)
+          PY
 
       - name: Prepare Lian project from approved lab image
         run: |
@@ -53,7 +61,7 @@ jobs:
             npm run doctor
             echo
             echo "=== IMAGE ==="
-            python -c "from PIL import Image; im=Image.open('projects/lian/source.png'); print('Image:', im.size, im.mode)"
+            uv run --with pillow python -c "from PIL import Image; im=Image.open('projects/lian/source.png'); print('Image:', im.size, im.mode)"
             echo
             echo "=== VISION CHECK ==="
             find projects/lian/work/vision-check -maxdepth 1 -type f -printf '%f %s bytes\\n'
