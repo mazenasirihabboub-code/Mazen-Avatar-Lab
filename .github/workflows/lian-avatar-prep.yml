@@ -102,6 +102,11 @@ jobs:
             find projects/lian/work/vision-check -maxdepth 1 -type f -printf '%f %s bytes\\n'
           } | tee projects/lian/work/cloud-prep-report.txt
 
+      - name: Render Lian motion review poses
+        run: |
+          cd /tmp/mesh-avatar-studio
+          npm run render-poses -- projects/lian
+
       - name: Upload preparation outputs
         uses: actions/upload-artifact@v4
         with:
@@ -121,4 +126,5 @@ jobs:
             /tmp/mesh-avatar-studio/projects/lian/work/cloud-prep-report.txt
             /tmp/mesh-avatar-studio/projects/lian/rig.json
             /tmp/mesh-avatar-studio/projects/lian/built/
+            /tmp/mesh-avatar-studio/projects/lian/review/
           retention-days: 3
