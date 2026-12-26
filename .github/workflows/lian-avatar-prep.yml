@@ -77,6 +77,9 @@ jobs:
           uv run tools/grid.py projects/lian --step 25 --out projects/lian/work/grid-full.png
           uv run tools/grid.py projects/lian --region 430,330,880,480 --step 5 --out projects/lian/work/grid-eyes.png
           uv run tools/grid.py projects/lian --region 540,530,780,690 --step 5 --out projects/lian/work/grid-mouth.png
+          uv run tools/grid.py projects/lian --region 300,0,1020,420 --step 5 --out projects/lian/work/grid-bangs.png
+          uv run tools/grid.py projects/lian --region 150,250,520,1000 --step 5 --out projects/lian/work/grid-hair-left.png
+          uv run tools/grid.py projects/lian --region 800,250,1190,1000 --step 5 --out projects/lian/work/grid-hair-right.png
           cp "$GITHUB_WORKSPACE/projects/lian/rig.draft.json" projects/lian/rig.draft.json
           npm run validate-rig -- projects/lian/rig.draft.json --draft
           uv run tools/overlay.py projects/lian --rig rig.draft.json --out projects/lian/work/overlay.png
@@ -102,6 +105,9 @@ jobs:
             /tmp/mesh-avatar-studio/projects/lian/work/grid-full.png
             /tmp/mesh-avatar-studio/projects/lian/work/grid-eyes.png
             /tmp/mesh-avatar-studio/projects/lian/work/grid-mouth.png
+            /tmp/mesh-avatar-studio/projects/lian/work/grid-bangs.png
+            /tmp/mesh-avatar-studio/projects/lian/work/grid-hair-left.png
+            /tmp/mesh-avatar-studio/projects/lian/work/grid-hair-right.png
             /tmp/mesh-avatar-studio/projects/lian/work/overlay.png
             /tmp/mesh-avatar-studio/projects/lian/work/overlay-eyes.png
             /tmp/mesh-avatar-studio/projects/lian/rig.draft.json
