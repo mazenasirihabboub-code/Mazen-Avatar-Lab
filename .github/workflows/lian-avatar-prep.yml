@@ -74,6 +74,8 @@ jobs:
           JSON
           uv run tools/vision-check.py score projects/lian/work/vision-check /tmp/lian-vision-answers.json
           uv run tools/grid.py projects/lian --step 25 --out projects/lian/work/grid-full.png
+          uv run tools/grid.py projects/lian --region 430,330,880,480 --step 5 --out projects/lian/work/grid-eyes.png
+          uv run tools/grid.py projects/lian --region 540,530,780,690 --step 5 --out projects/lian/work/grid-mouth.png
 
           {
             echo "=== DOCTOR ==="
@@ -93,6 +95,8 @@ jobs:
           path: |
             /tmp/mesh-avatar-studio/projects/lian/source.png
             /tmp/mesh-avatar-studio/projects/lian/work/grid-full.png
+            /tmp/mesh-avatar-studio/projects/lian/work/grid-eyes.png
+            /tmp/mesh-avatar-studio/projects/lian/work/grid-mouth.png
             /tmp/mesh-avatar-studio/projects/lian/work/vision-check/check.png
             /tmp/mesh-avatar-studio/projects/lian/work/cloud-prep-report.txt
           retention-days: 3
