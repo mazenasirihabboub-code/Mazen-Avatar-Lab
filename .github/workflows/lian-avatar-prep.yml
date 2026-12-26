@@ -85,6 +85,12 @@ jobs:
           uv run tools/overlay.py projects/lian --rig rig.draft.json --out projects/lian/work/overlay.png
           uv run tools/overlay.py projects/lian --rig rig.draft.json --part eyes --zoom --out projects/lian/work/overlay-eyes.png
 
+      - name: Build Lian avatar layers
+        run: |
+          cd /tmp/mesh-avatar-studio
+          uv run --with numpy --with pillow --with opencv-python-headless tools/build-layers.py projects/lian --rig rig.draft.json
+          npm run validate-rig -- projects/lian/rig.json
+
           {
             echo "=== DOCTOR ==="
             npm run doctor
@@ -113,4 +119,6 @@ jobs:
             /tmp/mesh-avatar-studio/projects/lian/rig.draft.json
             /tmp/mesh-avatar-studio/projects/lian/work/vision-check/check.png
             /tmp/mesh-avatar-studio/projects/lian/work/cloud-prep-report.txt
+            /tmp/mesh-avatar-studio/projects/lian/rig.json
+            /tmp/mesh-avatar-studio/projects/lian/built/
           retention-days: 3
