@@ -1,28 +1,12 @@
-مختبر الأفاتار المتحرك — نسخة v0.2
+Mazen Avatar Lab - Layan single-character preview
 
-المشروع مستقل تماماً عن منصة مازن للذكاء الصناعي.
-لا يحتوي على مفاتيح API ولا يتصل بـ Gemini Live، ولا يغيّر ملفات المنصة الرئيسية.
+This build replaces the four selectable sample avatars with the approved Layan portrait and the single Mazen AI logo on the right.
 
-طريقة النشر:
-1) ارفع محتويات المجلد إلى جذر مستودع GitHub المستقل Mazen-Avatar-Lab.
-2) في Render استخدم Static Site للمستودع نفسه.
-3) Branch = main، Root Directory فارغ، Build Command فارغ، Publish Directory = .
-4) افتح رابط الموقع عبر HTTPS.
+Deploy:
+1. Extract the ZIP.
+2. Upload the contents of the public folder into the public folder in your GitHub repository, replacing the old files.
+3. Keep both index.html and layan-avatar.png together in public.
+4. Wait for Render to deploy.
 
-الاختبار:
-- انتظر ظهور «الشخصية جاهزة».
-- اختر إحدى الشخصيات الأربع؛ لا تُحمّل بقية الشخصيات إلا عند اختيارها.
-- اختر تسجيلاً صوتياً من الهاتف.
-- راقب مزامنة الفم والرمش والحاجبين.
-
-التقنيات:
-- @interviewflowai/talking-avatar 0.3.0
-- Three.js 0.186
-- تحليل صوتي محلي داخل المتصفح؛ لا يُرسل ملف التسجيل إلى خادم.
-
-قيود معروفة:
-- المحرك يحرّك الفم والرمش والحاجبين، لكنه لا يوفّر حركة رأس حقيقية أو إيماءات يدين.
-- الشخصيات الأربع خيارات جاهزة من مكتبة المحرك وليست الصورة المختارة سابقاً.
-- استخدام الصورة المختارة نفسها يتطلب تحويلها إلى ملف GLB مزوّد بتعابير viseme وblink.
-- الشخصيات الإضافية أكبر حجماً من الافتراضية؛ يتم تحميل شخصية واحدة فقط عند الحاجة.
-- لم يتم اختبار الأداء على جميع الهواتف أو الشبكات البطيئة؛ يلزم اختبار فعلي.
+Important:
+This build is a visual single-character preview and local audio playback test. It does NOT yet provide real lip synchronization, eye animation, or head movement. The approved portrait is a 2D image. Real facial animation requires a rigged 3D/GLB avatar or another properly rigged talking-avatar asset.
