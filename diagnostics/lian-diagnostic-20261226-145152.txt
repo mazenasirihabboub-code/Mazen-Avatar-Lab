@@ -1,0 +1,21 @@
+=== DATE ===
+2026-12-26T14:51:52+00:00
+=== DOCTOR ===
+
+> mesh-avatar-studio@0.1.0 doctor
+> node tools/doctor.mjs
+
+Mesh Avatar Studio environment check
+
+✓ Node.js 24.22.2
+✓ Packages installed
+✓ uv 0.14.0
+✓ Python 3.14.2 (found by uv)
+⚠ Playwright Chromium was not found. The editor and the Live page work as they are.
+  Creating avatars with an agent, or importing drawn eyes and mouths, needs it to render the motion review.
+  Install: npx playwright install chromium
+
+You can start the editor with: npm run dev
+Resolve the warnings above before creating avatars.
+=== VISION CHECK MAKE ===
+vision-check: calibration already exists; choose a new directory
