@@ -52,7 +52,7 @@ jobs:
       - name: Prepare Lian project from approved lab image
         run: |
           cd /tmp/mesh-avatar-studio
-          curl -fL "https://raw.githubusercontent.com/mazenasirihabboub-code/Mazen-Avatar-Lab/lian-rig-prototype/public/layan-avatar.png" -o /tmp/layan-avatar.png
+          curl -fL "https://raw.githubusercontent.com/mazenasirihabboub-code/Mazen-Avatar-Lab/lian-rig-prototype/lian_cutout_transparent.png" -o /tmp/layan-avatar.png
           uv run tools/new-project.py /tmp/layan-avatar.png lian
           npm run doctor
           uv run tools/vision-check.py make projects/lian/work/vision-check
@@ -73,6 +73,7 @@ jobs:
           }
           JSON
           uv run tools/vision-check.py score projects/lian/work/vision-check /tmp/lian-vision-answers.json
+          uv run tools/grid.py projects/lian --step 25 --out projects/lian/work/grid-full.png
 
           {
             echo "=== DOCTOR ==="
@@ -91,6 +92,7 @@ jobs:
           name: lian-cloud-preparation
           path: |
             /tmp/mesh-avatar-studio/projects/lian/source.png
+            /tmp/mesh-avatar-studio/projects/lian/work/grid-full.png
             /tmp/mesh-avatar-studio/projects/lian/work/vision-check/check.png
             /tmp/mesh-avatar-studio/projects/lian/work/cloud-prep-report.txt
           retention-days: 3
