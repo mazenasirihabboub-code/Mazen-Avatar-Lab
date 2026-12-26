@@ -33,3 +33,10 @@ The root prototype's microphone control now requests browser microphone permissi
 - Feed a real incoming Gemini Live audio stream into the avatar engine and verify lip-sync.
 - Check mobile performance and graceful failure on weak connections.
 - Obtain the owner's explicit approval before merging to `main` or changing Render deployment settings.
+
+
+## 2D rig direction and harness
+- Added `docs/LIAN-RIG-PLAN.md` selecting Mesh Avatar Studio as the primary 2D rig candidate, while keeping Talking Avatar as a separate GLB benchmark.
+- Added `public/lian-mesh-test.html`, a standalone player for a Studio-exported `.mavatar` with local audio-element and microphone tests.
+- The harness does not generate the rig and does not connect to Gemini Live.
+- No Lian `.mavatar` has been produced or validated yet.
