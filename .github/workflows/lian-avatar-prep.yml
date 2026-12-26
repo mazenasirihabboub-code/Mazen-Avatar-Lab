@@ -56,6 +56,24 @@ jobs:
           uv run tools/new-project.py /tmp/layan-avatar.png lian
           npm run doctor
           uv run tools/vision-check.py make projects/lian/work/vision-check
+          cat > /tmp/lian-vision-answers.json <<'JSON'
+          {
+            "1": [566, 79],
+            "2": [136, 308],
+            "3": [771, 652],
+            "4": [349, 143],
+            "5": [189, 679],
+            "6": [592, 437],
+            "7": [300, 447],
+            "8": [811, 443],
+            "9": [150, 941],
+            "10": [374, 658],
+            "11": [741, 170],
+            "12": [311, 921]
+          }
+          JSON
+          uv run tools/vision-check.py score projects/lian/work/vision-check /tmp/lian-vision-answers.json
+
           {
             echo "=== DOCTOR ==="
             npm run doctor
