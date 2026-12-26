@@ -21,18 +21,18 @@ main{max-width:760px;margin:auto}.top{text-align:center;margin:8px 0 16px}.top h
 <section class="stage"><div id="avatar"></div><div class="status" id="state">جاري تجهيز الشخصية…</div><div class="glow"></div></section>
 <div class="controls">
 <label class="file" for="audioFile">🎵 جرّب ملف صوت عربي</label><input id="audioFile" type="file" accept="audio/*">
-<button class="btn primary" id="listenBtn" disabled>👂 وضع الاستماع</button>
+<button class="btn primary" id="listenBtn" disabled>🎙️ اختبار الميكروفون الحي</button>
 <button class="btn stop" id="stopBtn" disabled>■ إيقاف التجربة</button>
 
 </div>
-<section class="panel"><h2>حالة المختبر</h2><div class="statusline" id="message">يتم تحميل محرك الشخصية والنموذج الصوتي…</div><p>الاختبار الأول: اختر تسجيلاً عربياً من هاتفك لتسمع الصوت وتراقب حركة الفم. الاختبار الثاني: اسمح للمتصفح باستخدام الميكروفون وتحدث لترى استجابة الفم.</p></section>
+<section class="panel"><h2>حالة المختبر</h2><div class="statusline" id="message">يتم تحميل محرك الشخصية والنموذج الصوتي…</div><p>الاختبار الأول: اختر تسجيلاً عربياً من هاتفك لتسمع الصوت وتراقب حركة الفم. الاختبار الثاني: اسمح للمتصفح باستخدام الميكروفون لتجربة تحريك فم الشخصية المؤقتة مباشرة من صوتك. هذا ليس صوت Gemini Live ولا تحريكاً لليان بعد.</p></section>
 <section class="panel"><h2>ملاحظات مهمة</h2><div class="note">هذه نسخة إثبات تقنية أولية. الشخصية ثلاثية الأبعاد المدمجة هنا مؤقتة وليست الفتاة ذات اللباس الأزرق التي اخترناها. هذه المكتبة تحرّك الوجه والشفاه والرمش والحاجبين، لكنها لا توفر ذراعين أو إيماءات يدين في إطارها الحالي.</div><p>يُحلَّل الصوت داخل المتصفح ولا يُرسل إلى خدمة خارجية لتحريك الوجه. يلزم اتصال إنترنت أول مرة لتحميل ملفات المكتبة والشخصية والنموذج، ثم قد يستفيد المتصفح من التخزين المؤقت.</p></section>
 </main>
 <script type="module">
 import { TalkingAvatar } from '@interviewflowai/talking-avatar';
 const box=document.getElementById('avatar'), state=document.getElementById('state'), msg=document.getElementById('message');
 const file=document.getElementById('audioFile'), stopBtn=document.getElementById('stopBtn'), listenBtn=document.getElementById('listenBtn');
-let avatar=null;
+let avatar=null, micStream=null;
 function say(s){state.textContent=s;msg.textContent=s}
 try{
  avatar=new TalkingAvatar({container:box,streamDelayMs:150,onError:e=>say('خطأ في المحرك: '+e.message)});
@@ -41,9 +41,27 @@ try{
  file.disabled=false;listenBtn.disabled=false;
 }catch(e){say('تعذر تحميل الشخصية. تحقق من الإنترنت أو أعد تحميل الصفحة. '+e.message)}
 file.addEventListener('change',async()=>{const f=file.files?.[0];if(!f||!avatar)return;try{stopAll();stopBtn.disabled=false;say('يتم تحليل الملف الصوتي…');await avatar.speak(f);say('انتهى التسجيل — الشخصية جاهزة');}catch(e){say('تعذر تشغيل الملف: '+e.message)}finally{stopBtn.disabled=true}});
-listenBtn.addEventListener('click',()=>{if(!avatar)return;stopAll();avatar.setStatus('listening');say('وضع الاستماع — لا يوجد صوت صادر من الشخصية');});
-function stopAll(){if(avatar){avatar.stopSpeaking();avatar.detachStream();}stopBtn.disabled=true;}
-stopBtn.addEventListener('click',()=>{stopAll();say('تم إيقاف التجربة');});
+listenBtn.addEventListener('click',async()=>{
+ if(!avatar)return;
+ if(micStream){stopAll();listenBtn.textContent='🎙️ اختبار الميكروفون الحي';say('تم إيقاف الميكروفون');return;}
+ try{
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  avatar.attachStream(micStream);
+  listenBtn.textContent='■ إيقاف الميكروفون';
+  stopBtn.disabled=false;
+  say('الميكروفون يعمل — تحدث الآن لمراقبة استجابة فم الشخصية المؤقتة');
+ }catch(e){
+  micStream=null;
+  say(e.name==='NotAllowedError'?'لم تسمح للمتصفح باستخدام الميكروفون. يمكنك منح الإذن من إعدادات الموقع.':'تعذر تشغيل الميكروفون: '+e.message);
+ }
+});
+function stopAll(){
+ if(avatar){avatar.stopSpeaking();avatar.detachStream();}
+ if(micStream){micStream.getTracks().forEach(track=>track.stop());micStream=null;}
+ listenBtn.textContent='🎙️ اختبار الميكروفون الحي';
+ stopBtn.disabled=true;
+}
+stopBtn.addEventListener('click',()=>{stopAll();say('تم إيقاف الاختبار');});
 window.addEventListener('beforeunload',()=>{stopAll();avatar?.dispose();});
 </script>
 </body></html>
