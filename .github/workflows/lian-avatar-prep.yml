@@ -1,0 +1,73 @@
+name: Lian avatar cloud preparation
+
+on:
+  push:
+    branches:
+      - lian-rig-prototype
+    paths:
+      - ".github/workflows/lian-avatar-prep.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out lab branch
+        uses: actions/checkout@v4
+        with:
+          ref: lian-rig-prototype
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: /tmp/mesh-avatar-studio/package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Get Mesh Avatar Studio
+        run: |
+          git clone --depth 1 https://github.com/shinshin86/mesh-avatar-studio.git /tmp/mesh-avatar-studio
+          cd /tmp/mesh-avatar-studio
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Prepare Lian project from approved lab image
+        run: |
+          cd /tmp/mesh-avatar-studio
+          mkdir -p projects/lian/work
+          curl -fL "https://raw.githubusercontent.com/mazenasirihabboub-code/Mazen-Avatar-Lab/lian-rig-prototype/public/layan-avatar.png" -o projects/lian/source.png
+          uv run tools/new-project.py projects/lian/source.png lian --force
+          npm run doctor
+          uv run tools/vision-check.py make projects/lian/work/vision-check
+          {
+            echo "=== DOCTOR ==="
+            npm run doctor
+            echo
+            echo "=== PROJECT ==="
+            python -c "from PIL import Image; im=Image.open('projects/lian/source.png'); print('Image:', im.size, im.mode)"
+            echo
+            echo "=== VISION CHECK ==="
+            cat projects/lian/work/vision-check/README.txt 2>/dev/null || true
+          } | tee projects/lian/work/cloud-prep-report.txt
+
+      - name: Upload preparation outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: lian-cloud-preparation
+          path: |
+            /tmp/mesh-avatar-studio/projects/lian/source.png
+            /tmp/mesh-avatar-studio/projects/lian/work/vision-check/check.png
+            /tmp/mesh-avatar-studio/projects/lian/work/cloud-prep-report.txt
+          retention-days: 3
