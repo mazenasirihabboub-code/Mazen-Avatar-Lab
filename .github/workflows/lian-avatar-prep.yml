@@ -25,8 +25,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: /tmp/mesh-avatar-studio/package-lock.json
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -46,20 +44,19 @@ jobs:
       - name: Prepare Lian project from approved lab image
         run: |
           cd /tmp/mesh-avatar-studio
-          mkdir -p projects/lian/work
-          curl -fL "https://raw.githubusercontent.com/mazenasirihabboub-code/Mazen-Avatar-Lab/lian-rig-prototype/public/layan-avatar.png" -o projects/lian/source.png
-          uv run tools/new-project.py projects/lian/source.png lian --force
+          curl -fL "https://raw.githubusercontent.com/mazenasirihabboub-code/Mazen-Avatar-Lab/lian-rig-prototype/public/layan-avatar.png" -o /tmp/layan-avatar.png
+          uv run tools/new-project.py /tmp/layan-avatar.png lian
           npm run doctor
           uv run tools/vision-check.py make projects/lian/work/vision-check
           {
             echo "=== DOCTOR ==="
             npm run doctor
             echo
-            echo "=== PROJECT ==="
+            echo "=== IMAGE ==="
             python -c "from PIL import Image; im=Image.open('projects/lian/source.png'); print('Image:', im.size, im.mode)"
             echo
             echo "=== VISION CHECK ==="
-            cat projects/lian/work/vision-check/README.txt 2>/dev/null || true
+            find projects/lian/work/vision-check -maxdepth 1 -type f -printf '%f %s bytes\\n'
           } | tee projects/lian/work/cloud-prep-report.txt
 
       - name: Upload preparation outputs
