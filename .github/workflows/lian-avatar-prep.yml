@@ -105,6 +105,18 @@ jobs:
       - name: Render Lian motion review poses
         run: |
           cd /tmp/mesh-avatar-studio
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("tools/render-poses.mjs")
+          s = p.read_text()
+          needle = "  ['eyes-closed', { eyeLOpen: 0, eyeROpen: 0 }], ['mouth-open', { mouthOpen: 1 }],"
+          extra = """  ['eyes-left-closed', { eyeLOpen: 0, eyeROpen: 1 }],
+            ['eyes-right-closed', { eyeLOpen: 1, eyeROpen: 0 }],
+            ['mouth-open', { mouthOpen: 1 }],"""
+          if needle not in s:
+              raise SystemExit("Could not find eye pose insertion point")
+          p.write_text(s.replace(needle, "  ['eyes-closed', { eyeLOpen: 0, eyeROpen: 0 }],\n" + extra, 1))
+          PY
           npm run render-poses -- projects/lian
 
       - name: Upload preparation outputs
