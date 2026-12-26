@@ -39,17 +39,30 @@ function stopAll(){if(avatar){avatar.stopSpeaking();avatar.detachStream();}stopB
 function setBusy(v){busy=v;choices.forEach(b=>b.disabled=v);file.disabled=v;listenBtn.disabled=v||!avatar;}
 async function selectAvatar(name){
  if(!avatar||busy||name===current)return;
- stopAll();setBusy(true);const token=++generation;
+ const token=++generation;
+ const previous=avatar;
+ stopAll();setBusy(true);
  choices.forEach(b=>b.classList.toggle('active',b.dataset.avatar===name));
  say('يتم تحميل الشخصية المختارة… قد يستغرق ذلك قليلاً');
- try{await avatar.setAvatar(AVATARS[name]);if(token!==generation)return;current=name;say('الشخصية جاهزة — اختر تسجيلاً صوتياً للاختبار');}
- catch(e){say('تعذر تحميل هذه الشخصية. تحقق من الاتصال ثم جرّب شخصية أخرى.');choices.forEach(b=>b.classList.toggle('active',b.dataset.avatar===current));}
+ try{
+   // Build a fresh instance for each choice. This avoids retaining the previous
+   // model/canvas if the library's in-place setAvatar swap fails on mobile.
+   const next=new TalkingAvatar({container:box,avatarUrl:AVATARS[name],onError:e=>say('مشكلة في تحميل الشخصية: '+(e?.message||'خطأ غير معروف'))});
+   await next.ready;
+   if(token!==generation){next.dispose();return;}
+   avatar=next;current=name;
+   previous.dispose();
+   say('تم تغيير الشخصية بنجاح — '+({freya:'فريا',maya:'مايا',sofia:'صوفيا',eleanor:'إليانور'}[name]||name)+' جاهزة');
+ }catch(e){
+   say('تعذر تحميل الشخصية المختارة: '+(e?.message||'تحقق من الاتصال ثم جرّب مجدداً'));
+   choices.forEach(b=>b.classList.toggle('active',b.dataset.avatar===current));
+ }
  finally{if(token===generation)setBusy(false);}
 }
 try{
  avatar=new TalkingAvatar({container:box,avatarUrl:AVATARS.freya,onError:e=>say('مشكلة في تحميل الشخصية: '+(e?.message||'خطأ غير معروف'))});
  await avatar.ready;
- say('الشخصية جاهزة — اختر تسجيلاً صوتياً');listenBtn.disabled=false;
+ say('الشخصية جاهزة — اختر إحدى الشخصيات للتبديل');listenBtn.disabled=false;
 }catch(e){say('تعذر تحميل محرك الشخصية. تحقق من الإنترنت ثم أعد تحميل الصفحة.');}
 choices.forEach(b=>b.addEventListener('click',()=>selectAvatar(b.dataset.avatar)));
 file.addEventListener('change',async()=>{const f=file.files?.[0];if(!f||!avatar||busy)return;setBusy(true);stopBtn.disabled=false;say('يتم تحليل التسجيل الصوتي…');try{await avatar.speak(f);say('انتهى التسجيل — الشخصية جاهزة');}catch(e){say('تعذر تشغيل التسجيل. جرّب ملفاً بصيغة صوتية أخرى.');}finally{stopBtn.disabled=true;setBusy(false);file.value='';}});
