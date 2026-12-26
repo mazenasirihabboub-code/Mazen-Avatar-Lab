@@ -2,72 +2,31 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101326"><meta name="description" content="مختبر مستقل لتجربة شخصيات كرتونية ومزامنة الشفاه">
-<title>مختبر الأفاتار | منصة مازن</title>
+<meta name="theme-color" content="#07142f"><meta name="description" content="مختبر ليان المستقل لتجهيز واختبار الأفاتار">
+<title>مختبر ليان | Mazen AI</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#171d35;--line:#30395e;--blue:#75baff;--violet:#a78bfa;--muted:#aab3d0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 12%,#27345d 0,#121a35 35%,var(--bg) 76%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f6ff;min-height:100vh;padding:16px}
-main{max-width:760px;margin:auto}.top{text-align:center;margin:8px 0 16px}.top h1{font-size:clamp(21px,4vw,30px);margin:0 0 7px}.top p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
-.stage{height:min(55vh,490px);min-height:300px;border:1px solid #48517a;border-radius:22px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 36%,#3d4b80 0,#202a50 38%,#10162d 78%);box-shadow:0 18px 45px #0006}
-#avatar{position:absolute;inset:0;width:100%;height:100%}#avatar canvas{display:block;width:100%;height:100%}.glow{position:absolute;inset:auto 12% 5%;height:26px;border-radius:50%;background:#879bff44;filter:blur(22px);pointer-events:none}
-.status{position:absolute;top:12px;right:12px;background:#090e20d9;border:1px solid #ffffff22;border-radius:30px;padding:7px 11px;font-size:12px;color:#dbe6ff;max-width:85%;backdrop-filter:blur(6px)}
-.panel{background:#151c33dd;border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:12px}.panel h2{font-size:15px;margin:0 0 9px}.panel p{font-size:13px;color:var(--muted);line-height:1.7;margin:6px 0}.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.choice,.btn,label.file{border:1px solid var(--line);border-radius:12px;background:#202846;color:#fff;padding:10px 8px;text-align:center;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}.choice.active{border-color:#9c8bff;background:#383263;box-shadow:0 0 0 1px #9c8bff55 inset}.choice:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
-.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.btn.primary{background:linear-gradient(110deg,#2866a8,#6545a7);border-color:#7599dc}.btn.stop{background:#452435;border-color:#82465e}label.file{background:#202846}input[type=file]{display:none}.statusline{font-size:13px;color:#cbd7ff;min-height:22px;line-height:1.6}.note{border-right:3px solid var(--violet);padding:8px 11px;background:#ffffff08;border-radius:8px;margin-top:8px;color:#d7def8;font-size:13px;line-height:1.75}.small{font-size:12px!important}
-@media(max-width:480px){body{padding:10px}.stage{min-height:270px;height:48vh}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{gap:7px}.btn,label.file{font-size:12px;padding:10px 6px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/","@interviewflowai/talking-avatar":"https://cdn.jsdelivr.net/npm/@interviewflowai/talking-avatar@0.3.0/dist/index.js"}}</script>
-</head>
+:root{color-scheme:dark;--bg:#07142f;--panel:#101f40;--line:#284879;--blue:#55baff;--muted:#b9c9e9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:14px;background:radial-gradient(ellipse at 50% 5%,#163e83 0,#0b1d42 42%,#050c1d 100%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f5f8ff}
+main{max-width:760px;margin:auto}.top{text-align:center;margin:5px 0 14px}.top h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px}.top p{font-size:13px;line-height:1.7;color:var(--muted);margin:0}
+.stage{position:relative;overflow:hidden;border:1px solid #4779cf;border-radius:20px;background:#071a3b;box-shadow:0 12px 38px #0008}.stage img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;object-position:center top}
+.tag{position:absolute;top:10px;left:10px;padding:6px 10px;border:1px solid #7dc8ff66;border-radius:30px;background:#07142fcc;font-size:12px;color:#d9efff;backdrop-filter:blur(6px)}
+.panel{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:15px;background:#101f40eF}.panel h2{font-size:15px;margin:0 0 8px}.panel p{font-size:13px;line-height:1.75;color:var(--muted);margin:7px 0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}.btn,.file{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px;border:1px solid #4779b9;border-radius:12px;background:#183660;color:#fff;font:inherit;font-size:13px;text-align:center;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#1269b7,#2854a6)}.btn.stop{background:#46283a;border-color:#86506d}.btn:disabled{opacity:.45;cursor:not-allowed}.file input{display:none}.line{min-height:24px;color:#d8eaff;font-size:13px;line-height:1.7}.notice{border-right:3px solid #55baff;background:#ffffff08;border-radius:8px;padding:9px 11px;color:#e2edff;font-size:13px;line-height:1.8}
+audio{width:100%;margin-top:10px}
+@media(max-width:480px){body{padding:9px}.stage img{max-height:62vh}.controls{gap:7px}.btn,.file{font-size:12px;padding:8px}}
+</style></head>
 <body><main>
-<header class="top"><h1>مختبر الأفاتار المتحرك</h1><p>مختبر مستقل لتجربة شكل الشخصية وحركة الوجه ومزامنة الصوت<br>لا يتصل بمنصة مازن الرئيسية ولا يغيّر ملفاتها</p></header>
-<section class="stage"><div id="avatar"></div><div class="status" id="state">جاري تجهيز الشخصية…</div><div class="glow"></div></section>
-<section class="panel"><h2>اختيار الشخصية التجريبية</h2><div class="choices" id="avatarChoices">
-<button class="choice active" data-avatar="freya">فريا</button><button class="choice" data-avatar="maya">مايا</button><button class="choice" data-avatar="sofia">صوفيا</button><button class="choice" data-avatar="eleanor">إليانور</button>
-</div><p class="small">حمّل شخصية واحدة فقط في كل مرة. قد يستغرق أول تحميل وقتاً أطول على الإنترنت البطيء، وبعدها يمكن أن يستفيد المتصفح من التخزين المؤقت.</p></section>
-<div class="controls"><label class="file" for="audioFile">🎵 اختر تسجيلاً صوتياً</label><input id="audioFile" type="file" accept="audio/*"><button class="btn primary" id="listenBtn" disabled>👂 وضع الاستماع</button><button class="btn stop" id="stopBtn" disabled>■ إيقاف الصوت</button></div>
-<section class="panel"><h2>حالة المختبر</h2><div class="statusline" id="message">يتم تحميل محرك الشخصية…</div><p>اختر ملف التسجيل الصوتي من هاتفك لمراقبة حركة الفم والرمش أثناء تشغيله. لا يُرفع التسجيل إلى خادم خارجي؛ تتم معالجته داخل المتصفح.</p></section>
-<section class="panel"><h2>ملاحظات الاختبار</h2><div class="note">هذا المحرك يحرّك الفم والرمش والحاجبين، لكنه لا يوفّر حركة رأس حقيقية أو إيماءات يدين. لن ندّعي وجود هذه الحركات قبل اختبار محرك يدعمها فعلاً.</div><p class="small">الشخصيات الأربع خيارات جاهزة من مكتبة المحرك وليست الصورة الكرتونية الخاصة التي اخترناها سابقاً. تحويل تلك الصورة نفسها إلى شخصية ثلاثية الأبعاد قابلة لتحريك الوجه يحتاج ملف GLB مجهزاً بتعابير الفم والعين.</p><p class="small">التحليل يتم على جهاز المستخدم. ملفات الشخصيات الإضافية أكبر من الشخصية الافتراضية، لذلك لا تُحمّل إلا الشخصية التي تختارها.</p></section>
+<header class="top"><h1>مختبر ليان — Mazen AI</h1><p>شخصية واحدة فقط، في صفحة اختبار مستقلة عن منصة مازن الأساسية</p></header>
+<section class="stage"><img src="layan-avatar.png" alt="ليان مع شعار Mazen AI على يمين الصورة"><span class="tag">الشخصية المعتمدة: ليان</span></section>
+<section class="panel"><h2>اختبار الصوت</h2><p>يمكنك تشغيل تسجيل صوتي محلياً للتأكد من الصوت وتجهيز الاختبارات. لا يتم رفع التسجيل إلى أي خادم.</p>
+<div class="controls"><label class="file">🎵 اختيار تسجيل صوتي<input id="audioFile" type="file" accept="audio/*"></label><button class="btn primary" id="playBtn" disabled>▶ تشغيل التسجيل</button><button class="btn stop" id="stopBtn" disabled>■ إيقاف التسجيل</button></div>
+<audio id="player" controls hidden></audio><div class="line" id="status" aria-live="polite">ليان جاهزة للمعاينة. اختر تسجيلاً صوتياً للاختبار.</div></section>
+<section class="panel"><h2>حالة التحريك</h2><div class="notice">هذه النسخة تثبّت صورة ليان المعتمدة وتلغي تماماً خيارات مايا وصوفيا وفريا وإليانور. الصورة الحالية ثنائية الأبعاد؛ لذلك لا ندّعي أن حركة الشفاه أو العينين أو الرأس تعمل بعد. يلزم تجهيز نموذج وجه متحرك (3D/GLB) أو أصل أفاتار مهيّأ بالتعابير قبل اختبار المزامنة الحقيقية.</div></section>
 </main>
-<script type="module">
-import { AVATARS, TalkingAvatar } from '@interviewflowai/talking-avatar';
-const box=document.getElementById('avatar'), state=document.getElementById('state'), msg=document.getElementById('message');
-const file=document.getElementById('audioFile'), stopBtn=document.getElementById('stopBtn'), listenBtn=document.getElementById('listenBtn');
-const choices=[...document.querySelectorAll('[data-avatar]')];
-let avatar=null, busy=false, current='freya', generation=0;
-function say(s){state.textContent=s;msg.textContent=s}
-function stopAll(){if(avatar){avatar.stopSpeaking();avatar.detachStream();}stopBtn.disabled=true;}
-function setBusy(v){busy=v;choices.forEach(b=>b.disabled=v);file.disabled=v;listenBtn.disabled=v||!avatar;}
-async function selectAvatar(name){
- if(!avatar||busy||name===current)return;
- const token=++generation;
- const previous=avatar;
- stopAll();setBusy(true);
- choices.forEach(b=>b.classList.toggle('active',b.dataset.avatar===name));
- say('يتم تحميل الشخصية المختارة… قد يستغرق ذلك قليلاً');
- try{
-   // Build a fresh instance for each choice. This avoids retaining the previous
-   // model/canvas if the library's in-place setAvatar swap fails on mobile.
-   const next=new TalkingAvatar({container:box,avatarUrl:AVATARS[name],onError:e=>say('مشكلة في تحميل الشخصية: '+(e?.message||'خطأ غير معروف'))});
-   await next.ready;
-   if(token!==generation){next.dispose();return;}
-   avatar=next;current=name;
-   previous.dispose();
-   say('تم تغيير الشخصية بنجاح — '+({freya:'فريا',maya:'مايا',sofia:'صوفيا',eleanor:'إليانور'}[name]||name)+' جاهزة');
- }catch(e){
-   say('تعذر تحميل الشخصية المختارة: '+(e?.message||'تحقق من الاتصال ثم جرّب مجدداً'));
-   choices.forEach(b=>b.classList.toggle('active',b.dataset.avatar===current));
- }
- finally{if(token===generation)setBusy(false);}
-}
-try{
- avatar=new TalkingAvatar({container:box,avatarUrl:AVATARS.freya,onError:e=>say('مشكلة في تحميل الشخصية: '+(e?.message||'خطأ غير معروف'))});
- await avatar.ready;
- say('الشخصية جاهزة — اختر إحدى الشخصيات للتبديل');listenBtn.disabled=false;
-}catch(e){say('تعذر تحميل محرك الشخصية. تحقق من الإنترنت ثم أعد تحميل الصفحة.');}
-choices.forEach(b=>b.addEventListener('click',()=>selectAvatar(b.dataset.avatar)));
-file.addEventListener('change',async()=>{const f=file.files?.[0];if(!f||!avatar||busy)return;setBusy(true);stopBtn.disabled=false;say('يتم تحليل التسجيل الصوتي…');try{await avatar.speak(f);say('انتهى التسجيل — الشخصية جاهزة');}catch(e){say('تعذر تشغيل التسجيل. جرّب ملفاً بصيغة صوتية أخرى.');}finally{stopBtn.disabled=true;setBusy(false);file.value='';}});
-listenBtn.addEventListener('click',()=>{if(!avatar||busy)return;stopAll();avatar.setStatus('listening');say('وضع الاستماع — هذا الاختبار لا يفتح الميكروفون ولا يسجل صوتك');});
-stopBtn.addEventListener('click',()=>{stopAll();say('تم إيقاف الصوت');});
-window.addEventListener('beforeunload',()=>{stopAll();avatar?.dispose();});
-</script>
-</body></html>
+<script>
+const file=document.getElementById('audioFile'),player=document.getElementById('player'),play=document.getElementById('playBtn'),stop=document.getElementById('stopBtn'),status=document.getElementById('status');let objectUrl='';
+file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);player.src=objectUrl;player.hidden=false;play.disabled=false;stop.disabled=true;status.textContent='تم تجهيز التسجيل: '+f.name+' — جاهز للتشغيل.';});
+play.addEventListener('click',async()=>{try{await player.play();status.textContent='يعمل التسجيل الصوتي. هذه معاينة صوتية فقط وليست مزامنة شفاه.';play.disabled=true;stop.disabled=false;}catch(e){status.textContent='تعذر تشغيل الملف الصوتي؛ جرّب ملفاً آخر.';}});
+stop.addEventListener('click',()=>{player.pause();player.currentTime=0;play.disabled=!player.src;stop.disabled=true;status.textContent='تم إيقاف التسجيل.';});
+player.addEventListener('ended',()=>{play.disabled=false;stop.disabled=true;status.textContent='انتهى التسجيل الصوتي.';});
+window.addEventListener('beforeunload',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
+</script></body></html>
