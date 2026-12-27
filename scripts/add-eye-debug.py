@@ -7,7 +7,7 @@ patches = [
     (
         "    skin_under = fill_skin(rgba, eye_hole)[..., :3]\n",
         "    cv2.imwrite(str(project / \"work/debug-eye-hole.png\"), eye_hole)\n"
-        "    skin_under = fill_skin(rgba, eye_hole)[..., :3]\n"
+        "    skin_under = inpaint_rgba(rgba, eye_hole)[..., :3]\n"
         "    cv2.imwrite(str(project / \"work/debug-skin-under.png\"), cv2.cvtColor(skin_under, cv2.COLOR_RGB2BGR))\n",
     ),
     (
