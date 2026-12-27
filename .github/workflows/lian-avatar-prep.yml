@@ -38,6 +38,16 @@ jobs:
       - name: Get Mesh Avatar Studio
         run: |
           git clone --depth 1 https://github.com/shinshin86/mesh-avatar-studio.git /tmp/mesh-avatar-studio
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("/tmp/mesh-avatar-studio/tools/build-layers.py")
+          s = p.read_text()
+          old = "skin = np.abs(rgb - est).max(-1) < 22"
+          new = "skin = np.abs(rgb - est).max(-1) < 34"
+          if old not in s:
+              raise SystemExit("Could not find eye skin-classification threshold")
+          p.write_text(s.replace(old, new, 1))
+          PY
           cd /tmp/mesh-avatar-studio
           npm ci
           npx playwright install --with-deps chromium
