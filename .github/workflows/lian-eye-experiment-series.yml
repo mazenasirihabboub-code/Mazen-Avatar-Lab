@@ -99,7 +99,7 @@ jobs:
                       raise SystemExit(f"{name}: expected inpaint expression not found")
                   patched = original.replace(old_inpaint, new_inpaint, 1)
                   if skip_final_skin_fill:
-                      old_fill = "    base = fill_skin(base, eye_hole)\\n"
+                      old_fill = "    base = fill_skin(base, eye_hole)\n"
                       if old_fill not in patched:
                           raise SystemExit(f"{name}: expected final skin-fill step not found")
                       patched = patched.replace(old_fill, "", 1)
