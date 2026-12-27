@@ -147,6 +147,10 @@ jobs:
             /tmp/mesh-avatar-studio/projects/lian/rig.draft.json
             /tmp/mesh-avatar-studio/projects/lian/work/vision-check/check.png
             /tmp/mesh-avatar-studio/projects/lian/work/cloud-prep-report.txt
+            /tmp/mesh-avatar-studio/projects/lian/work/debug-eye-hole.png
+            /tmp/mesh-avatar-studio/projects/lian/work/debug-skin-under.png
+            /tmp/mesh-avatar-studio/projects/lian/work/debug-base-after-inpaint.png
+            /tmp/mesh-avatar-studio/projects/lian/work/debug-base-after-fill-skin.png
             /tmp/mesh-avatar-studio/projects/lian/rig.json
             /tmp/mesh-avatar-studio/projects/lian/built/
             /tmp/mesh-avatar-studio/projects/lian/review/
