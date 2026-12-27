@@ -9,8 +9,6 @@ on:
       - "projects/lian/rig.draft.json"
       - "scripts/add-eye-debug.py"
   workflow_dispatch:
-  schedule:
-    - cron: "0 2 * * 1"
 
 permissions:
   contents: read
@@ -21,7 +19,7 @@ jobs:
     concurrency:
       group: lian-eye-experiment-series
       cancel-in-progress: false
-    timeout-minutes: 45
+    timeout-minutes: 180
     steps:
       - name: Check out isolated lab branch
         uses: actions/checkout@v4
@@ -74,60 +72,60 @@ jobs:
           out = root / "eye-experiment-results"
           out.mkdir(exist_ok=True)
 
-          import os
-          cycle = ((int(os.environ.get("GITHUB_RUN_NUMBER", "1")) - 1) % 4) + 1
           radius_sets = {
               1: [3, 5, 7, 9],
               2: [2, 4, 6, 8],
               3: [10, 12, 14, 16],
               4: [18, 20, 22, 24],
           }
-          radii = radius_sets[cycle]
-          variants = [
-              (f"cycle-{cycle}-telea-r{radii[0]}", radii[0], "INPAINT_TELEA", False),
-              (f"cycle-{cycle}-telea-r{radii[1]}", radii[1], "INPAINT_TELEA", False),
-              (f"cycle-{cycle}-ns-r{radii[2]}", radii[2], "INPAINT_NS", False),
-              (f"cycle-{cycle}-telea-r{radii[3]}-no-final-skin-fill", radii[3], "INPAINT_TELEA", True),
-          ]
 
-          for name, radius, method, skip_final_skin_fill in variants:
-              project = root / "projects" / f"lian-{name}"
-              if project.exists():
-                  shutil.rmtree(project)
-              shutil.copytree(base_project, project)
-              source.write_text(original)
-              old_inpaint = "cv2.inpaint(np.ascontiguousarray(rgba[..., :3]), mask, 9, cv2.INPAINT_TELEA)"
-              new_inpaint = f"cv2.inpaint(np.ascontiguousarray(rgba[..., :3]), mask, {radius}, cv2.{method})"
-              if old_inpaint not in original:
-                  raise SystemExit(f"{name}: expected inpaint expression not found")
-              patched = original.replace(old_inpaint, new_inpaint, 1)
-              if skip_final_skin_fill:
-                  old_fill = "    base = fill_skin(base, eye_hole)\\n"
-                  if old_fill not in patched:
-                      raise SystemExit(f"{name}: expected final skin-fill step not found")
-                  patched = patched.replace(old_fill, "", 1)
-              source.write_text(patched)
-              subprocess.run([
-                  "uv", "run", "--with", "numpy", "--with", "pillow",
-                  "--with", "opencv-python-headless", "tools/build-layers.py",
-                  str(project), "--rig", "rig.draft.json"
-              ], cwd=root, check=True)
-              subprocess.run(["npm", "run", "render-poses", "--", str(project)], cwd=root, check=True)
-              dest = out / name
-              dest.mkdir()
-              shutil.copy2(project / "built/base.png", dest / "base.png")
-              for filename in ("eyes-closed-eyes.png", "eyes-left-closed-eyes.png", "eyes-right-closed-eyes.png"):
-                  candidate = project / "review" / filename
-                  if candidate.exists():
-                      shutil.copy2(candidate, dest / filename)
-              shutil.copy2(project / "built/layers.json", dest / "layers.json")
-              (dest / "variant.json").write_text(json.dumps({
-                  "name": name, "cycle": cycle, "radius": radius,
-                  "method": method, "skip_final_skin_fill": skip_final_skin_fill,
-                  "threshold": 26
-              }, indent=2))
-              source.write_text(original)
+          for cycle, radii in radius_sets.items():
+              variants = [
+                  (f"cycle-{cycle}-telea-r{radii[0]}", radii[0], "INPAINT_TELEA", False),
+                  (f"cycle-{cycle}-telea-r{radii[1]}", radii[1], "INPAINT_TELEA", False),
+                  (f"cycle-{cycle}-ns-r{radii[2]}", radii[2], "INPAINT_NS", False),
+                  (f"cycle-{cycle}-telea-r{radii[3]}-no-final-skin-fill", radii[3], "INPAINT_TELEA", True),
+              ]
 
+              for name, radius, method, skip_final_skin_fill in variants:
+                  project = root / "projects" / f"lian-{name}"
+                  if project.exists():
+                      shutil.rmtree(project)
+                  shutil.copytree(base_project, project)
+                  source.write_text(original)
+                  old_inpaint = "cv2.inpaint(np.ascontiguousarray(rgba[..., :3]), mask, 9, cv2.INPAINT_TELEA)"
+                  new_inpaint = f"cv2.inpaint(np.ascontiguousarray(rgba[..., :3]), mask, {radius}, cv2.{method})"
+                  if old_inpaint not in original:
+                      raise SystemExit(f"{name}: expected inpaint expression not found")
+                  patched = original.replace(old_inpaint, new_inpaint, 1)
+                  if skip_final_skin_fill:
+                      old_fill = "    base = fill_skin(base, eye_hole)\\n"
+                      if old_fill not in patched:
+                          raise SystemExit(f"{name}: expected final skin-fill step not found")
+                      patched = patched.replace(old_fill, "", 1)
+                  source.write_text(patched)
+                  subprocess.run([
+                      "uv", "run", "--with", "numpy", "--with", "pillow",
+                      "--with", "opencv-python-headless", "tools/build-layers.py",
+                      str(project), "--rig", "rig.draft.json"
+                  ], cwd=root, check=True)
+                  subprocess.run(["npm", "run", "render-poses", "--", str(project)], cwd=root, check=True)
+                  dest = out / name
+                  dest.mkdir()
+                  shutil.copy2(project / "built/base.png", dest / "base.png")
+                  for filename in ("eyes-closed-eyes.png", "eyes-left-closed-eyes.png", "eyes-right-closed-eyes.png"):
+                      candidate = project / "review" / filename
+                      if candidate.exists():
+                          shutil.copy2(candidate, dest / filename)
+                  shutil.copy2(project / "built/layers.json", dest / "layers.json")
+                  (dest / "variant.json").write_text(json.dumps({
+                      "name": name, "cycle": cycle, "radius": radius,
+                      "method": method, "skip_final_skin_fill": skip_final_skin_fill,
+                      "threshold": 26
+                  }, indent=2))
+                  source.write_text(original)
+
+          source.write_text(original)
           source.write_text(original)
           print("Completed all isolated eye inpaint variants.")
           PY
