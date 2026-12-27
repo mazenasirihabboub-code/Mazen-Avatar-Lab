@@ -5,6 +5,10 @@ s = p.read_text()
 
 patches = [
     (
+        "    base = fill_skin(base, eye_hole)\\n",
+        "    # Diagnostic: retain the Telea inpaint result without a second skin solve.\\n",
+    ),
+    (
         "    skin_under = fill_skin(rgba, eye_hole)[..., :3]\n",
         "    cv2.imwrite(str(project / \"work/debug-eye-hole.png\"), eye_hole)\n"
         "    skin_under = fill_skin(rgba, eye_hole)[..., :3]\n"
