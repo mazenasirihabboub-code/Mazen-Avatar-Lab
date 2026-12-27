@@ -16,7 +16,7 @@ jobs:
     if: >-
       github.event.workflow_run.head_branch == 'lian-rig-prototype' &&
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.run_number < 4
+      (github.event.workflow_run.run_number % 4) != 0
     runs-on: ubuntu-latest
     steps:
       - name: Start the next bounded experiment cycle
