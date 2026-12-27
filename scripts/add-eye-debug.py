@@ -5,10 +5,6 @@ s = p.read_text()
 
 patches = [
     (
-        "    base = fill_skin(base, eye_hole)\n",
-        "    # Diagnostic: retain the Telea inpaint result without a second skin solve.\n",
-    ),
-    (
         "    skin_under = fill_skin(rgba, eye_hole)[..., :3]\n",
         "    cv2.imwrite(str(project / \"work/debug-eye-hole.png\"), eye_hole)\n"
         "    skin_under = fill_skin(rgba, eye_hole)[..., :3]\n"
@@ -19,7 +15,7 @@ patches = [
         "    base = fill_skin(base, eye_hole)\n",
         "    base = inpaint_rgba(prefill, (remove & ~painted) | accessory_bg | eye_hole)\n"
         "    cv2.imwrite(str(project / \"work/debug-base-after-inpaint.png\"), cv2.cvtColor(base, cv2.COLOR_RGBA2BGRA))\n"
-        "    # Diagnostic: retain the Telea inpaint result without a second skin solve.\n"
+        "    # Diagnostic: skip the second skin solve to preserve the inpaint result.\n"
         "    cv2.imwrite(str(project / \"work/debug-base-after-fill-skin.png\"), cv2.cvtColor(base, cv2.COLOR_RGBA2BGRA))\n",
     ),
 ]
