@@ -1,0 +1,31 @@
+name: Lian eye experiment loop controller
+
+on:
+  workflow_run:
+    workflows:
+      - Lian eye experiment series
+    types:
+      - completed
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  continue-series:
+    if: >-
+      github.event.workflow_run.head_branch == 'lian-rig-prototype' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.run_number < 4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the next bounded experiment cycle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT_CYCLE: ${{ github.event.workflow_run.run_number }}
+        run: |
+          NEXT_CYCLE=$((NEXT_CYCLE + 1))
+          gh api --method POST \
+            repos/mazenasirihabboub-code/Mazen-Avatar-Lab/actions/workflows/lian-eye-experiment-series.yml/dispatches \
+            -f ref=lian-rig-prototype
+          echo "Dispatched bounded cycle $NEXT_CYCLE of 4."
