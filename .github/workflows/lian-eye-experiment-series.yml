@@ -1,0 +1,114 @@
+name: Lian eye experiment series
+
+on:
+  push:
+    branches:
+      - lian-rig-prototype
+    paths:
+      - ".github/workflows/lian-eye-experiment-series.yml"
+      - "projects/lian/rig.draft.json"
+      - "scripts/add-eye-debug.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eye-experiments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out isolated lab branch
+        uses: actions/checkout@v4
+        with:
+          ref: lian-rig-prototype
+
+      - name: Set up Python and Node
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Get engine and prepare the approved Lian project
+        run: |
+          git clone --depth 1 https://github.com/shinshin86/mesh-avatar-studio.git /tmp/mesh-avatar-studio
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("/tmp/mesh-avatar-studio/tools/build-layers.py")
+          s = p.read_text()
+          old = "skin = np.abs(rgb - est).max(-1) < 22"
+          if old not in s:
+              raise SystemExit("Could not locate the eye classification threshold")
+          p.write_text(s.replace(old, "skin = np.abs(rgb - est).max(-1) < 26", 1))
+          PY
+          python "$GITHUB_WORKSPACE/scripts/add-eye-debug.py"
+          cd /tmp/mesh-avatar-studio
+          npm ci
+          npx playwright install --with-deps chromium
+          curl -fL "https://raw.githubusercontent.com/mazenasirihabboub-code/Mazen-Avatar-Lab/lian-rig-prototype/lian_cutout_transparent.png" -o /tmp/lian-avatar.png
+          uv run tools/new-project.py /tmp/lian-avatar.png lian
+          cp "$GITHUB_WORKSPACE/projects/lian/rig.draft.json" projects/lian/rig.draft.json
+          npm run validate-rig -- projects/lian/rig.draft.json --draft
+
+      - name: Run isolated inpaint experiment series
+        run: |
+          cd /tmp/mesh-avatar-studio
+          python - <<'PY'
+          from pathlib import Path
+          import shutil, subprocess, json
+
+          root = Path("/tmp/mesh-avatar-studio")
+          source = root / "tools/build-layers.py"
+          original = source.read_text()
+          base_project = root / "projects/lian"
+          out = root / "eye-experiment-results"
+          out.mkdir(exist_ok=True)
+
+          variants = [
+              ("telea-r3", "cv2.inpaint(np.ascontiguousarray(rgba[..., :3]), mask, 9, cv2.INPAINT_TELEA)", "cv2.inpaint(np.ascontiguousarray(rgba[..., :3]), mask, 3, cv2.INPAINT_TELEA)", None),
+              ("telea-r5", "cv2.inpaint(np.ascontiguousarray(rgba[..., :3]), mask, 9, cv2.INPAINT_TELEA)", "cv2.inpaint(np.ascontiguousarray(rgba[..., :3]), mask, 5, cv2.INPAINT_TELEA)", None),
+              ("ns-r5", "cv2.inpaint(np.ascontiguousarray(rgba[..., :3]), mask, 9, cv2.INPAINT_TELEA)", "cv2.inpaint(np.ascontiguousarray(rgba[..., :3]), mask, 5, cv2.INPAINT_NS)", None),
+              ("telea-r9-no-final-skin-fill", "    base = fill_skin(base, eye_hole)\n", "", None),
+          ]
+
+          for name, old, new, _ in variants:
+              project = root / "projects" / f"lian-{name}"
+              if project.exists():
+                  shutil.rmtree(project)
+              shutil.copytree(base_project, project)
+              source.write_text(original)
+              if old not in original:
+                  raise SystemExit(f"{name}: expected source expression not found")
+              source.write_text(original.replace(old, new, 1))
+              subprocess.run([
+                  "uv", "run", "--with", "numpy", "--with", "pillow",
+                  "--with", "opencv-python-headless", "tools/build-layers.py",
+                  str(project), "--rig", "rig.draft.json"
+              ], cwd=root, check=True)
+              subprocess.run(["npm", "run", "render-poses", "--", str(project)], cwd=root, check=True)
+              dest = out / name
+              dest.mkdir()
+              shutil.copy2(project / "built/base.png", dest / "base.png")
+              for filename in ("eyes-closed-eyes.png", "eyes-left-closed-eyes.png", "eyes-right-closed-eyes.png"):
+                  candidate = project / "review" / filename
+                  if candidate.exists():
+                      shutil.copy2(candidate, dest / filename)
+              shutil.copy2(project / "built/layers.json", dest / "layers.json")
+              (dest / "variant.json").write_text(json.dumps({"name": name, "threshold": 26}, indent=2))
+              source.write_text(original)
+
+          source.write_text(original)
+          print("Completed all isolated eye inpaint variants.")
+          PY
+
+      - name: Upload experiment comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: lian-eye-experiment-series
+          path: /tmp/mesh-avatar-studio/eye-experiment-results/
+          retention-days: 7
