@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     concurrency:
       group: lian-eye-experiment-series
-      cancel-in-progress: false
+      cancel-in-progress: true
     timeout-minutes: 180
     steps:
       - name: Check out isolated lab branch
