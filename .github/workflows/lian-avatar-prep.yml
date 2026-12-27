@@ -48,6 +48,7 @@ jobs:
               raise SystemExit("Could not find eye skin-classification threshold")
           p.write_text(s.replace(old, new, 1))
           PY
+          python "$GITHUB_WORKSPACE/scripts/add-eye-debug.py"
           cd /tmp/mesh-avatar-studio
           npm ci
           npx playwright install --with-deps chromium
