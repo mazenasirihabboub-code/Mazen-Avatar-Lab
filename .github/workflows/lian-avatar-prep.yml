@@ -57,7 +57,7 @@ jobs:
           if old not in s:
               raise SystemExit("Could not find eye-hole diagnostic insertion point")
           s = s.replace(old, new, 1)
-          old = '    base = inpaint_rgba(prefill, (remove & ~painted) | accessory_bg | eye_hole)\\n    base = fill_skin(base, eye_hole)'
+          old = '    base = inpaint_rgba(prefill, (remove & ~painted) | accessory_bg | eye_hole)\n    base = fill_skin(base, eye_hole)'
           new = '''    base = inpaint_rgba(prefill, (remove & ~painted) | accessory_bg | eye_hole)
     Image.fromarray(base).save(project / "work" / "debug-base-after-inpaint.png")
     base = fill_skin(base, eye_hole)
