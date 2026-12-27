@@ -47,25 +47,6 @@ jobs:
           if old not in s:
               raise SystemExit("Could not find eye skin-classification threshold")
           p.write_text(s.replace(old, new, 1))
-
-          # Add non-invasive eye-pipeline diagnostics; these do not alter generated pixels.
-          s = p.read_text()
-          old = '    skin_under = fill_skin(rgba, eye_hole)[..., :3]'
-          new = '''    Image.fromarray(eye_hole).save(project / "work" / "debug-eye-hole.png")
-    skin_under = fill_skin(rgba, eye_hole)[..., :3]
-    Image.fromarray(skin_under).save(project / "work" / "debug-skin-under.png")'''
-          if old not in s:
-              raise SystemExit("Could not find eye-hole diagnostic insertion point")
-          s = s.replace(old, new, 1)
-          old = '    base = inpaint_rgba(prefill, (remove & ~painted) | accessory_bg | eye_hole)\n    base = fill_skin(base, eye_hole)'
-          new = '''    base = inpaint_rgba(prefill, (remove & ~painted) | accessory_bg | eye_hole)
-    Image.fromarray(base).save(project / "work" / "debug-base-after-inpaint.png")
-    base = fill_skin(base, eye_hole)
-    Image.fromarray(base).save(project / "work" / "debug-base-after-fill-skin.png")'''
-          if old not in s:
-              raise SystemExit("Could not find base-fill diagnostic insertion point")
-          s = s.replace(old, new, 1)
-          p.write_text(s)
           PY
           cd /tmp/mesh-avatar-studio
           npm ci
