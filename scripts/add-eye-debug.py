@@ -20,10 +20,17 @@ patches = [
     ),
 ]
 
+changed = False
 for old, new in patches:
+    if new in s:
+        continue
     if old not in s:
         raise SystemExit("Eye diagnostic insertion point not found; source unchanged")
     s = s.replace(old, new, 1)
+    changed = True
 
-p.write_text(s)
-print("Added image snapshots only; preserved all original eye extraction and fill operations.")
+if changed:
+    p.write_text(s)
+    print("Added eye diagnostic snapshots.")
+else:
+    print("Eye diagnostic snapshots already present; no changes needed.")
