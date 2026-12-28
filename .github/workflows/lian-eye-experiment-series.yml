@@ -118,8 +118,12 @@ jobs:
                   raise SystemExit(f"{name}: expected final skin-fill step not found")
               patched = patched.replace(old_fill, "", 1)
 
-          source.write_text(patched)
+          dest = root / "eye-experiment-results" / name
+          dest.mkdir(parents=True, exist_ok=True)
+          status = "completed"
+          failure = None
           try:
+              source.write_text(patched)
               subprocess.run([
                   "uv", "run", "--with", "numpy", "--with", "pillow",
                   "--with", "opencv-python-headless", "tools/build-layers.py",
@@ -129,33 +133,37 @@ jobs:
                   ["npm", "run", "render-poses", "--", str(project)],
                   cwd=root, check=True
               )
+          except Exception as exc:
+              status = "failed"
+              failure = f"{type(exc).__name__}: {exc}"
           finally:
               source.write_text(original)
+              for filename in ("base.png", "layers.json"):
+                  candidate = project / "built" / filename
+                  if candidate.exists():
+                      shutil.copy2(candidate, dest / filename)
+              for filename in (
+                  "eyes-closed-eyes.png",
+                  "eyes-left-closed-eyes.png",
+                  "eyes-right-closed-eyes.png",
+              ):
+                  candidate = project / "review" / filename
+                  if candidate.exists():
+                      shutil.copy2(candidate, dest / filename)
 
-          dest = root / "eye-experiment-results" / name
-          dest.mkdir(parents=True, exist_ok=True)
-          for filename in ("base.png", "layers.json"):
-              candidate = project / "built" / filename
-              if candidate.exists():
-                  shutil.copy2(candidate, dest / filename)
-          for filename in (
-              "eyes-closed-eyes.png",
-              "eyes-left-closed-eyes.png",
-              "eyes-right-closed-eyes.png",
-          ):
-              candidate = project / "review" / filename
-              if candidate.exists():
-                  shutil.copy2(candidate, dest / filename)
+              (dest / "variant.json").write_text(json.dumps({
+                  "name": name,
+                  "cycle": cycle,
+                  "radius": radius,
+                  "method": method,
+                  "skip_final_skin_fill": skip_final,
+                  "threshold": 26,
+                  "status": status,
+                  "failure": failure,
+              }, indent=2))
 
-          (dest / "variant.json").write_text(json.dumps({
-              "name": name,
-              "cycle": cycle,
-              "radius": radius,
-              "method": method,
-              "skip_final_skin_fill": skip_final,
-              "threshold": 26,
-              "status": "completed",
-          }, indent=2))
+          if failure:
+              raise SystemExit(f"{name} failed after saving available outputs: {failure}")
           print(f"Completed isolated eye variant: {name}")
           PY
 
