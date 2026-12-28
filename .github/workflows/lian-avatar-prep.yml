@@ -1,13 +1,6 @@
 name: Lian avatar cloud preparation
 
 on:
-  push:
-    branches:
-      - lian-rig-prototype
-    paths:
-      - ".github/workflows/lian-avatar-prep.yml"
-      - "projects/lian/rig.draft.json"
-      - "scripts/add-eye-debug.py"
   workflow_dispatch:
 
 permissions:
@@ -45,15 +38,15 @@ jobs:
           s = p.read_text()
           old = "skin = np.abs(rgb - est).max(-1) < 22"
           new = "skin = np.abs(rgb - est).max(-1) < 26"
-          if old not in s:
-              raise SystemExit("Could not find eye skin-classification threshold")
-          p.write_text(s.replace(old, new, 1))
+          if new not in s:
+              if old not in s:
+                  raise SystemExit("Could not find eye skin-classification threshold")
+              p.write_text(s.replace(old, new, 1))
           PY
           python "$GITHUB_WORKSPACE/scripts/add-eye-debug.py"
           cd /tmp/mesh-avatar-studio
           npm ci
           npx playwright install --with-deps chromium
-          # Use a reproducible calibration layout so its visual reading can be independently scored.
           python - <<'PY'
           from pathlib import Path
           p = Path("tools/vision-check.py")
@@ -102,7 +95,6 @@ jobs:
           cd /tmp/mesh-avatar-studio
           uv run --with numpy --with pillow --with opencv-python-headless tools/build-layers.py projects/lian --rig rig.draft.json
           npm run validate-rig -- projects/lian/rig.json
-
           {
             echo "=== DOCTOR ==="
             npm run doctor
@@ -111,7 +103,7 @@ jobs:
             uv run --with pillow python -c "from PIL import Image; im=Image.open('projects/lian/source.png'); print('Image:', im.size, im.mode)"
             echo
             echo "=== VISION CHECK ==="
-            find projects/lian/work/vision-check -maxdepth 1 -type f -printf '%f %s bytes\\n'
+            find projects/lian/work/vision-check -maxdepth 1 -type f -printf '%f %s bytes\n'
           } | tee projects/lian/work/cloud-prep-report.txt
 
       - name: Render Lian motion review poses
@@ -126,33 +118,24 @@ jobs:
             ['eyes-right-closed', { eyeLOpen: 1, eyeROpen: 0 }],
             ['mouth-open', { mouthOpen: 1 }],"""
           if needle not in s:
-              raise SystemExit("Could not find eye pose insertion point")
-          p.write_text(s.replace(needle, "  ['eyes-closed', { eyeLOpen: 0, eyeROpen: 0 }],\n" + extra, 1))
+              if "eyes-left-closed" not in s or "eyes-right-closed" not in s:
+                  raise SystemExit("Could not find eye pose insertion point")
+          else:
+              p.write_text(s.replace(needle, "  ['eyes-closed', { eyeLOpen: 0, eyeROpen: 0 }],\n" + extra, 1))
           PY
           npm run render-poses -- projects/lian
 
       - name: Upload preparation outputs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lian-cloud-preparation
           path: |
             /tmp/mesh-avatar-studio/projects/lian/source.png
-            /tmp/mesh-avatar-studio/projects/lian/work/grid-full.png
-            /tmp/mesh-avatar-studio/projects/lian/work/grid-eyes.png
-            /tmp/mesh-avatar-studio/projects/lian/work/grid-mouth.png
-            /tmp/mesh-avatar-studio/projects/lian/work/grid-bangs.png
-            /tmp/mesh-avatar-studio/projects/lian/work/grid-hair-left.png
-            /tmp/mesh-avatar-studio/projects/lian/work/grid-hair-right.png
-            /tmp/mesh-avatar-studio/projects/lian/work/overlay.png
-            /tmp/mesh-avatar-studio/projects/lian/work/overlay-eyes.png
+            /tmp/mesh-avatar-studio/projects/lian/work/
             /tmp/mesh-avatar-studio/projects/lian/rig.draft.json
-            /tmp/mesh-avatar-studio/projects/lian/work/vision-check/check.png
-            /tmp/mesh-avatar-studio/projects/lian/work/cloud-prep-report.txt
-            /tmp/mesh-avatar-studio/projects/lian/work/debug-eye-hole.png
-            /tmp/mesh-avatar-studio/projects/lian/work/debug-skin-under.png
-            /tmp/mesh-avatar-studio/projects/lian/work/debug-base-after-inpaint.png
-            /tmp/mesh-avatar-studio/projects/lian/work/debug-base-after-fill-skin.png
             /tmp/mesh-avatar-studio/projects/lian/rig.json
             /tmp/mesh-avatar-studio/projects/lian/built/
             /tmp/mesh-avatar-studio/projects/lian/review/
-          retention-days: 3
+          if-no-files-found: warn
+          retention-days: 14
