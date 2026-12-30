@@ -1,6 +1,9 @@
 name: Lian complete automatic avatar pipeline
 
 on:
+  push:
+    branches:
+      - lian-rig-prototype
   workflow_dispatch:
 
 permissions:
@@ -58,6 +61,103 @@ jobs:
             echo "- Eye experiments and canonical motion review: ${{ needs.eye-and-motion-review.result }}"
             echo "- Engine regression tests: ${{ job.status }}"
             echo
-            echo "The motion review includes eye open/half/closed, mouth open, head turns, up/down looks, head tilts, and supported expressions."
-            echo "A rendered closed-eye pose is not a timed blink-cycle test. Gemini Live audio integration is not part of this pipeline."
+            echo "The motion review includes eye open/half/closed, generated timed blink and mouth cycles, head turns, up/down looks, head tilts, and supported expressions."
+            echo "The generated blink and mouth sequences are parameter-driven render checks, not proof of natural live animation or audio synchronization."
+            echo "Gemini Live audio integration is not part of this pipeline."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  final-report:
+    name: Final test report and artifact inventory
+    if: always()
+    needs:
+      - prepare
+      - eye-and-motion-review
+      - engine-regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all available test artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: test-artifacts
+        continue-on-error: true
+
+      - name: Build detailed machine-readable and human-readable report
+        env:
+          PREPARE_RESULT: ${{ needs.prepare.result }}
+          EYE_MOTION_RESULT: ${{ needs.eye-and-motion-review.result }}
+          ENGINE_RESULT: ${{ needs.engine-regression.result }}
+          PIPELINE_SHA: ${{ github.sha }}
+          PIPELINE_EVENT: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path("test-artifacts")
+          artifacts = []
+          if root.exists():
+              for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+                  files = [p for p in folder.rglob("*") if p.is_file()]
+                  artifacts.append({
+                      "artifact": folder.name,
+                      "file_count": len(files),
+                      "files": [str(p.relative_to(root)) for p in files[:250]],
+                  })
+          report = {
+              "pipeline_commit": os.environ["PIPELINE_SHA"],
+              "trigger": os.environ["PIPELINE_EVENT"],
+              "stages": {
+                  "source_preparation": os.environ["PREPARE_RESULT"],
+                  "eye_experiments_and_motion_review": os.environ["EYE_MOTION_RESULT"],
+                  "engine_regression": os.environ["ENGINE_RESULT"],
+              },
+              "artifacts": artifacts,
+              "limitations": [
+                  "This report records workflow stage outcomes and artifact inventory.",
+                  "Rendered blink and mouth parameter sequences do not prove natural live animation or audio synchronization.",
+                  "Gemini Live audio integration is not tested by this pipeline.",
+                  "Visual quality still requires inspection of the rendered review images.",
+              ],
+          }
+          Path("lian-final-test-report.json").write_text(json.dumps(report, indent=2))
+          lines = [
+              "# Lian - final automatic test report",
+              "",
+              f"- Commit: {report['pipeline_commit']}",
+              f"- Trigger: {report['trigger']}",
+              "",
+              "## Stage results",
+              f"- Source preparation: **{report['stages']['source_preparation']}**",
+              f"- Eye experiments and motion review: **{report['stages']['eye_experiments_and_motion_review']}**",
+              f"- Engine regression: **{report['stages']['engine_regression']}**",
+              "",
+              "## Available artifacts",
+          ]
+          for item in artifacts:
+              lines.append(f"- {item['artifact']}: {item['file_count']} files")
+              lines.extend(f"  - {name}" for name in item["files"])
+          if not artifacts:
+              lines.append("- No downloadable artifacts were found.")
+          lines += [
+              "",
+              "## Interpretation limits",
+              "- The report records stage outcomes and available files; it does not claim visual success.",
+              "- Timed blink and mouth outputs are parameter-driven render sequences, not proof of natural live animation or audio synchronization.",
+              "- Gemini Live audio integration is outside this pipeline.",
+              "- Rendered images must be visually inspected before declaring Lian complete.",
+          ]
+          Path("lian-final-test-report.md").write_text("\\n".join(lines) + "\\n")
+          print("\\n".join(lines))
+          PY
+
+      - name: Publish final report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lian-final-test-report
+          path: |
+            lian-final-test-report.md
+            lian-final-test-report.json
+          retention-days: 30
+
+      - name: Add final report to workflow summary
+        if: always()
+        run: cat lian-final-test-report.md >> "$GITHUB_STEP_SUMMARY"
