@@ -1,0 +1,63 @@
+name: Lian complete automatic avatar pipeline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lian-complete-automatic-pipeline
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Stage 1 - prepare source and rig
+    uses: ./.github/workflows/lian-avatar-prep.yml
+
+  eye-and-motion-review:
+    name: Stage 2 - eye experiments and motion review
+    needs: prepare
+    uses: ./.github/workflows/lian-eye-experiment-series.yml
+
+  engine-regression:
+    name: Stage 3 - engine regression tests
+    needs: eye-and-motion-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out Mesh Avatar Studio engine
+        uses: actions/checkout@v4
+        with:
+          repository: shinshin86/mesh-avatar-studio
+          ref: main
+          path: mesh-avatar-studio
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mesh-avatar-studio/package-lock.json
+
+      - name: Install dependencies
+        working-directory: mesh-avatar-studio
+        run: npm ci
+
+      - name: Run engine regression suite
+        working-directory: mesh-avatar-studio
+        run: npm test
+
+      - name: Record completed stages
+        if: always()
+        run: |
+          {
+            echo "# Lian automatic pipeline"
+            echo
+            echo "- Source preparation: ${{ needs.prepare.result }}"
+            echo "- Eye experiments and canonical motion review: ${{ needs.eye-and-motion-review.result }}"
+            echo "- Engine regression tests: ${{ job.status }}"
+            echo
+            echo "The motion review includes eye open/half/closed, mouth open, head turns, up/down looks, head tilts, and supported expressions."
+            echo "A rendered closed-eye pose is not a timed blink-cycle test. Gemini Live audio integration is not part of this pipeline."
+          } >> "$GITHUB_STEP_SUMMARY"
