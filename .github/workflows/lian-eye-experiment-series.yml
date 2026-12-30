@@ -229,7 +229,40 @@ jobs:
           cp projects/lian/rig.draft.json projects/lian/rig.json
           npm run validate-rig -- projects/lian/rig.json
           uv run --with numpy --with pillow --with opencv-python-headless tools/build-layers.py projects/lian --rig rig.json
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("tools/render-poses.mjs")
+          s = p.read_text()
+          marker = "      const av = await avatar();\\n      av.setParameters({ ...defaults, angleX: 30 }); av.advance(0.2, 60);"
+          addition = """      // Capture a complete timed blink and mouth-open/close cycle for Lian.
+                const blink = await avatar();
+                for (let f = 0; f <= 24; f++) {
+                  const t = f / 24;
+                  const openness = t < 0.25 ? 1 - t / 0.25 : t < 0.5 ? 0 : t < 0.75 ? (t - 0.5) / 0.25 : 1;
+                  blink.setParameters({ ...defaults, eyeLOpen: openness, eyeROpen: openness });
+                  blink.advance(1 / 60, 60);
+                  pictures.push([\`blink-cycle-\${String(f).padStart(2, '0')}\`, canvas.toDataURL()]);
+                }
+                blink.destroy();
+                const mouthCycle = await avatar();
+                for (let f = 0; f <= 24; f++) {
+                  const t = f / 24;
+                  const openness = t < 0.5 ? t * 2 : (1 - t) * 2;
+                  mouthCycle.setParameters({ ...defaults, mouthOpen: openness });
+                  mouthCycle.advance(1 / 60, 60);
+                  pictures.push([\`mouth-cycle-\${String(f).padStart(2, '0')}\`, canvas.toDataURL()]);
+                }
+                mouthCycle.destroy();
+          """
+          if "blink-cycle-" not in s:
+              if marker not in s:
+                  raise SystemExit("Could not find render-poses motion insertion point")
+              s = s.replace(marker, addition + marker, 1)
+              p.write_text(s)
+          PY
           npm run render-poses -- projects/lian
+          test "$(find projects/lian/review -maxdepth 1 -name 'blink-cycle-*.png' | wc -l)" -ge 25
+          test "$(find projects/lian/review -maxdepth 1 -name 'mouth-cycle-*.png' | wc -l)" -ge 25
           {
             echo "Canonical Lian motion review"
             echo "Eye variant matrix conclusion: ${{ needs.eye-experiments.result }}"
