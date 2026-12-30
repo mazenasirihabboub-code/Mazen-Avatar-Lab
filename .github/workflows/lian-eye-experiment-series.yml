@@ -233,7 +233,7 @@ jobs:
           from pathlib import Path
           p = Path("tools/render-poses.mjs")
           s = p.read_text()
-          marker = "      const av = await avatar();\\n      av.setParameters({ ...defaults, angleX: 30 }); av.advance(0.2, 60);"
+          marker = "      const av = await avatar();"
           addition = """      // Capture a complete timed blink and mouth-open/close cycle for Lian.
                 const blink = await avatar();
                 for (let f = 0; f <= 24; f++) {
