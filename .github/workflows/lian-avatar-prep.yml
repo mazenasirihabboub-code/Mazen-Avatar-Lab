@@ -13,24 +13,33 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out lab branch
+        if: always()
+        continue-on-error: true
         uses: actions/checkout@v4
         with:
           ref: lian-rig-prototype
 
       - name: Set up Node.js
+        if: always()
+        continue-on-error: true
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Set up Python
+        if: always()
+        continue-on-error: true
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install uv
+        if: always()
+        continue-on-error: true
         uses: astral-sh/setup-uv@v5
 
       - name: Get Mesh Avatar Studio
+        if: always()
         continue-on-error: true
         run: |
           git clone --depth 1 https://github.com/shinshin86/mesh-avatar-studio.git /tmp/mesh-avatar-studio
@@ -58,6 +67,7 @@ jobs:
           PY
 
       - name: Prepare Lian project from approved lab image
+        if: always()
         continue-on-error: true
         run: |
           cd /tmp/mesh-avatar-studio
@@ -94,6 +104,7 @@ jobs:
           uv run tools/overlay.py projects/lian --rig rig.draft.json --part eyes --zoom --out projects/lian/work/overlay-eyes.png
 
       - name: Build Lian avatar layers
+        if: always()
         continue-on-error: true
         run: |
           cd /tmp/mesh-avatar-studio
@@ -111,6 +122,7 @@ jobs:
           } | tee projects/lian/work/cloud-prep-report.txt
 
       - name: Render Lian motion review poses
+        if: always()
         continue-on-error: true
         run: |
           cd /tmp/mesh-avatar-studio
@@ -131,6 +143,7 @@ jobs:
           npm run render-poses -- projects/lian
 
       - name: Upload preparation outputs
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@v4
         with:
