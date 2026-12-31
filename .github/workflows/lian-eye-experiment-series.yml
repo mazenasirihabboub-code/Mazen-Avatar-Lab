@@ -2,10 +2,23 @@ name: Lian staged rig experiment pipeline
 
 on:
   workflow_dispatch:
+    inputs:
+      reuse_eye_artifact_run_id:
+        description: "Completed eye experiment run to reuse instead of repeating the 16 variants"
+        required: false
+        type: string
+        default: ""
   workflow_call:
+    inputs:
+      reuse_eye_artifact_run_id:
+        description: "Completed eye experiment run to reuse instead of repeating the 16 variants"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: lian-eye-experiment-series
@@ -13,6 +26,7 @@ concurrency:
 
 jobs:
   eye-experiments:
+    if: ${{ inputs.reuse_eye_artifact_run_id == '' }}
     name: "Eye variant: ${{ matrix.name }}"
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -202,10 +216,79 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  reuse-eye-experiments:
+    name: Reuse completed eye experiment artifact
+    if: ${{ inputs.reuse_eye_artifact_run_id != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the previously completed 16-variant eye experiment artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lian-eye-experiment-series
+          run-id: ${{ inputs.reuse_eye_artifact_run_id }}
+          github-token: ${{ github.token }}
+          path: eye-experiment-results
+
+      - name: Verify all 16 completed variants are present
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("eye-experiment-results")
+          expected = {
+              "cycle-1-telea-r3",
+              "cycle-1-telea-r5",
+              "cycle-1-ns-r7",
+              "cycle-1-telea-r9-no-final-skin-fill",
+              "cycle-2-telea-r2",
+              "cycle-2-telea-r4",
+              "cycle-2-ns-r6",
+              "cycle-2-telea-r8-no-final-skin-fill",
+              "cycle-3-telea-r10",
+              "cycle-3-telea-r12",
+              "cycle-3-ns-r14",
+              "cycle-3-telea-r16-no-final-skin-fill",
+              "cycle-4-telea-r18",
+              "cycle-4-telea-r20",
+              "cycle-4-ns-r22",
+              "cycle-4-telea-r24-no-final-skin-fill",
+          }
+          found = {}
+          for file in root.glob("*/variant.json"):
+              data = json.loads(file.read_text())
+              found[data.get("name")] = data
+          if set(found) != expected:
+              raise SystemExit(
+                  f"Eye artifact verification failed: expected 16 named variants, found {len(found)}; "
+                  f"missing={sorted(expected - set(found))}; extra={sorted(set(found) - expected)}"
+              )
+          for name, data in found.items():
+              required = {"cycle", "radius", "method", "skip_final_skin_fill", "threshold"}
+              if not required.issubset(data):
+                  raise SystemExit(f"{name}: incomplete variant metadata")
+          (root / "REUSED_FROM_RUN.txt").write_text(
+              "Reused from successful GitHub Actions eye experiment run "
+              + "${{ inputs.reuse_eye_artifact_run_id }}"
+              + ". All 16 expected variant records were verified.\n"
+          )
+          print("Verified all 16 previously completed eye experiment variants.")
+          PY
+
+      - name: Preserve reused eye results for this pipeline report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lian-eye-experiment-series-reused
+          path: eye-experiment-results/
+          if-no-files-found: error
+          retention-days: 14
+
   canonical-motion-review:
     name: Canonical Lian motion review
     if: always()
-    needs: eye-experiments
+    needs:
+      - eye-experiments
+      - reuse-eye-experiments
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -306,6 +389,7 @@ jobs:
           {
             echo "Canonical Lian motion review"
             echo "Eye variant matrix conclusion: ${{ needs.eye-experiments.result }}"
+            echo "Reused prior eye experiment artifact job: ${{ needs.reuse-eye-experiments.result }}"
             echo "Generated review poses:"
             find projects/lian/review -maxdepth 1 -type f -printf '%f\n' | sort
           } | tee projects/lian/review/motion-review-summary.txt
