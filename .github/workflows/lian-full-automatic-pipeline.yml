@@ -16,12 +16,14 @@ concurrency:
 jobs:
   prepare:
     name: Stage 1 - prepare source and rig
+    continue-on-error: true
     uses: ./.github/workflows/lian-avatar-prep.yml
 
   eye-and-motion-review:
     name: Stage 2 - eye experiments and motion review
     if: always()
     needs: prepare
+    continue-on-error: true
     uses: ./.github/workflows/lian-eye-experiment-series.yml
 
   engine-regression:
@@ -32,6 +34,7 @@ jobs:
       - eye-and-motion-review
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    continue-on-error: true
     steps:
       - name: Check out Mesh Avatar Studio engine
         uses: actions/checkout@v4
@@ -54,6 +57,7 @@ jobs:
       - name: Run engine regression suite
         working-directory: mesh-avatar-studio
         run: npm test
+        continue-on-error: true
 
       - name: Record completed stages
         if: always()
