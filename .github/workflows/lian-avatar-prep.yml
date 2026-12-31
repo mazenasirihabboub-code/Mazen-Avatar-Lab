@@ -42,6 +42,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          set +e
           git clone --depth 1 https://github.com/shinshin86/mesh-avatar-studio.git /tmp/mesh-avatar-studio
           python - <<'PY'
           from pathlib import Path
@@ -70,6 +71,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          set +e
           cd /tmp/mesh-avatar-studio
           curl -fL "https://raw.githubusercontent.com/mazenasirihabboub-code/Mazen-Avatar-Lab/lian-rig-prototype/lian_cutout_transparent.png" -o /tmp/layan-avatar.png
           uv run tools/new-project.py /tmp/layan-avatar.png lian
@@ -107,6 +109,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          set +e
           cd /tmp/mesh-avatar-studio
           uv run --with numpy --with pillow --with opencv-python-headless tools/build-layers.py projects/lian --rig rig.draft.json
           npm run validate-rig -- projects/lian/rig.json
@@ -125,6 +128,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          set +e
           cd /tmp/mesh-avatar-studio
           python - <<'PY'
           from pathlib import Path
