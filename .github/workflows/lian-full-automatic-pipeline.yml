@@ -20,12 +20,16 @@ jobs:
 
   eye-and-motion-review:
     name: Stage 2 - eye experiments and motion review
+    if: always()
     needs: prepare
     uses: ./.github/workflows/lian-eye-experiment-series.yml
 
   engine-regression:
     name: Stage 3 - engine regression tests
-    needs: eye-and-motion-review
+    if: always()
+    needs:
+      - prepare
+      - eye-and-motion-review
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
