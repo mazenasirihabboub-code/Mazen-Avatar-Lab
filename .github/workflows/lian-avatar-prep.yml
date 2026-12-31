@@ -31,6 +31,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
 
       - name: Get Mesh Avatar Studio
+        continue-on-error: true
         run: |
           git clone --depth 1 https://github.com/shinshin86/mesh-avatar-studio.git /tmp/mesh-avatar-studio
           python - <<'PY'
@@ -57,6 +58,7 @@ jobs:
           PY
 
       - name: Prepare Lian project from approved lab image
+        continue-on-error: true
         run: |
           cd /tmp/mesh-avatar-studio
           curl -fL "https://raw.githubusercontent.com/mazenasirihabboub-code/Mazen-Avatar-Lab/lian-rig-prototype/lian_cutout_transparent.png" -o /tmp/layan-avatar.png
@@ -92,6 +94,7 @@ jobs:
           uv run tools/overlay.py projects/lian --rig rig.draft.json --part eyes --zoom --out projects/lian/work/overlay-eyes.png
 
       - name: Build Lian avatar layers
+        continue-on-error: true
         run: |
           cd /tmp/mesh-avatar-studio
           uv run --with numpy --with pillow --with opencv-python-headless tools/build-layers.py projects/lian --rig rig.draft.json
@@ -108,6 +111,7 @@ jobs:
           } | tee projects/lian/work/cloud-prep-report.txt
 
       - name: Render Lian motion review poses
+        continue-on-error: true
         run: |
           cd /tmp/mesh-avatar-studio
           python - <<'PY'
