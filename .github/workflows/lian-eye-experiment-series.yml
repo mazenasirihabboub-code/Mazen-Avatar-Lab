@@ -67,6 +67,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          set +e
           git clone --depth 1 https://github.com/shinshin86/mesh-avatar-studio.git /tmp/mesh-avatar-studio
           python - <<'PY'
           from pathlib import Path
@@ -99,6 +100,7 @@ jobs:
           SKIP_FINAL_SKIN_FILL: ${{ matrix.skip_final_skin_fill }}
           VARIANT_CYCLE: ${{ matrix.cycle }}
         run: |
+          set +e
           cd /tmp/mesh-avatar-studio
           python - <<'PY'
           from pathlib import Path
@@ -133,22 +135,32 @@ jobs:
 
           dest = root / "eye-experiment-results" / name
           dest.mkdir(parents=True, exist_ok=True)
-          status = "completed"
+          failures = []
           failure = None
+          status = "completed"
           try:
               source.write_text(patched)
-              subprocess.run([
-                  "uv", "run", "--with", "numpy", "--with", "pillow",
-                  "--with", "opencv-python-headless", "tools/build-layers.py",
-                  str(project), "--rig", "rig.draft.json"
-              ], cwd=root, check=True)
-              subprocess.run(
-                  ["npm", "run", "render-poses", "--", str(project)],
-                  cwd=root, check=True
-              )
-          except Exception as exc:
-              status = "failed"
-              failure = f"{type(exc).__name__}: {exc}"
+              try:
+                  subprocess.run([
+                      "uv", "run", "--with", "numpy", "--with", "pillow",
+                      "--with", "opencv-python-headless", "tools/build-layers.py",
+                      str(project), "--rig", "rig.draft.json"
+                  ], cwd=root, check=True)
+              except Exception as exc:
+                  failures.append(f"build: {type(exc).__name__}: {exc}")
+
+              # Rendering is attempted independently even if the build check failed.
+              try:
+                  subprocess.run(
+                      ["npm", "run", "render-poses", "--", str(project)],
+                      cwd=root, check=True
+                  )
+              except Exception as exc:
+                  failures.append(f"render: {type(exc).__name__}: {exc}")
+
+              if failures:
+                  status = "failed"
+                  failure = " | ".join(failures)
           finally:
               source.write_text(original)
               for filename in ("base.png", "layers.json"):
@@ -225,6 +237,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          set +e
           git clone --depth 1 https://github.com/shinshin86/mesh-avatar-studio.git /tmp/mesh-avatar-studio
           python - <<'PY'
           from pathlib import Path
@@ -249,6 +262,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          set +e
           cd /tmp/mesh-avatar-studio
           npm run validate-rig -- projects/lian/rig.draft.json --draft
           cp projects/lian/rig.draft.json projects/lian/rig.json
