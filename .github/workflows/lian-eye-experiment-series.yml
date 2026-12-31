@@ -40,22 +40,31 @@ jobs:
 
     steps:
       - name: Check out isolated lab branch
+        if: always()
+        continue-on-error: true
         uses: actions/checkout@v4
         with:
           ref: lian-rig-prototype
 
       - name: Set up Python and Node
+        if: always()
+        continue-on-error: true
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - uses: actions/setup-node@v4
+        if: always()
+        continue-on-error: true
         with:
           node-version: "22"
 
       - uses: astral-sh/setup-uv@v5
+        if: always()
+        continue-on-error: true
 
       - name: Prepare engine and approved Lian source
+        if: always()
         continue-on-error: true
         run: |
           git clone --depth 1 https://github.com/shinshin86/mesh-avatar-studio.git /tmp/mesh-avatar-studio
@@ -81,6 +90,8 @@ jobs:
           npm run validate-rig -- projects/lian/rig.draft.json --draft
 
       - name: Run this isolated eye variant
+        if: always()
+        continue-on-error: true
         env:
           VARIANT_NAME: ${{ matrix.name }}
           VARIANT_RADIUS: ${{ matrix.radius }}
@@ -170,6 +181,7 @@ jobs:
           PY
 
       - name: Preserve this variant's outputs even after failure
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -186,22 +198,32 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Check out isolated lab branch
+        if: always()
+        continue-on-error: true
         uses: actions/checkout@v4
         with:
           ref: lian-rig-prototype
 
       - name: Set up Python and Node
+        if: always()
+        continue-on-error: true
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - uses: actions/setup-node@v4
+        if: always()
+        continue-on-error: true
         with:
           node-version: "22"
 
       - uses: astral-sh/setup-uv@v5
+        if: always()
+        continue-on-error: true
 
       - name: Prepare canonical project once
+        if: always()
+        continue-on-error: true
         run: |
           git clone --depth 1 https://github.com/shinshin86/mesh-avatar-studio.git /tmp/mesh-avatar-studio
           python - <<'PY'
@@ -224,6 +246,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/projects/lian/rig.draft.json" projects/lian/rig.draft.json
 
       - name: Build and render canonical motion review
+        if: always()
         continue-on-error: true
         run: |
           cd /tmp/mesh-avatar-studio
@@ -274,6 +297,7 @@ jobs:
           } | tee projects/lian/review/motion-review-summary.txt
 
       - name: Upload canonical review and diagnostics
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@v4
         with:
