@@ -68,6 +68,7 @@ jobs:
         continue-on-error: true
         if: always()
         run: |
+          set +e
           {
             echo "# Lian automatic pipeline"
             echo
@@ -106,6 +107,7 @@ jobs:
           PIPELINE_SHA: ${{ github.sha }}
           PIPELINE_EVENT: ${{ github.event_name }}
         run: |
+          set +e
           python - <<'PY'
           import json, os
           from pathlib import Path
