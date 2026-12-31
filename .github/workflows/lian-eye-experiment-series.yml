@@ -274,25 +274,25 @@ jobs:
           s = p.read_text()
           marker = "      const av = await avatar();"
           addition = """
-      // Capture a complete timed blink and mouth-open/close cycle for Lian.
-      const blink = await avatar();
-      for (let f = 0; f <= 24; f++) {
-        const t = f / 24;
-        const openness = t < 0.25 ? 1 - t / 0.25 : t < 0.5 ? 0 : t < 0.75 ? (t - 0.5) / 0.25 : 1;
-        blink.setParameters({ ...defaults, eyeLOpen: openness, eyeROpen: openness });
-        blink.advance(1 / 60, 60);
-        pictures.push(['blink-cycle-' + String(f).padStart(2, '0'), canvas.toDataURL()]);
-      }
-      blink.destroy();
-      const mouthCycle = await avatar();
-      for (let f = 0; f <= 24; f++) {
-        const t = f / 24;
-        const openness = t < 0.5 ? t * 2 : (1 - t) * 2;
-        mouthCycle.setParameters({ ...defaults, mouthOpen: openness });
-        mouthCycle.advance(1 / 60, 60);
-        pictures.push(['mouth-cycle-' + String(f).padStart(2, '0'), canvas.toDataURL()]);
-      }
-      mouthCycle.destroy();
+          // Capture a complete timed blink and mouth-open/close cycle for Lian.
+          const blink = await avatar();
+          for (let f = 0; f <= 24; f++) {
+            const t = f / 24;
+            const openness = t < 0.25 ? 1 - t / 0.25 : t < 0.5 ? 0 : t < 0.75 ? (t - 0.5) / 0.25 : 1;
+            blink.setParameters({ ...defaults, eyeLOpen: openness, eyeROpen: openness });
+            blink.advance(1 / 60, 60);
+            pictures.push(['blink-cycle-' + String(f).padStart(2, '0'), canvas.toDataURL()]);
+          }
+          blink.destroy();
+          const mouthCycle = await avatar();
+          for (let f = 0; f <= 24; f++) {
+            const t = f / 24;
+            const openness = t < 0.5 ? t * 2 : (1 - t) * 2;
+            mouthCycle.setParameters({ ...defaults, mouthOpen: openness });
+            mouthCycle.advance(1 / 60, 60);
+            pictures.push(['mouth-cycle-' + String(f).padStart(2, '0'), canvas.toDataURL()]);
+          }
+          mouthCycle.destroy();
           """
           if "blink-cycle-" not in s:
               if marker not in s:
