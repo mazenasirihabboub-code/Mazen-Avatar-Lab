@@ -16,14 +16,12 @@ concurrency:
 jobs:
   prepare:
     name: Stage 1 - prepare source and rig
-    continue-on-error: true
     uses: ./.github/workflows/lian-avatar-prep.yml
 
   eye-and-motion-review:
     name: Stage 2 - eye experiments and motion review
     if: always()
     needs: prepare
-    continue-on-error: true
     uses: ./.github/workflows/lian-eye-experiment-series.yml
 
   engine-regression:
@@ -37,6 +35,8 @@ jobs:
     continue-on-error: true
     steps:
       - name: Check out Mesh Avatar Studio engine
+        if: always()
+        continue-on-error: true
         uses: actions/checkout@v4
         with:
           repository: shinshin86/mesh-avatar-studio
@@ -44,6 +44,8 @@ jobs:
           path: mesh-avatar-studio
 
       - name: Set up Node.js
+        if: always()
+        continue-on-error: true
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -51,15 +53,19 @@ jobs:
           cache-dependency-path: mesh-avatar-studio/package-lock.json
 
       - name: Install dependencies
+        if: always()
+        continue-on-error: true
         working-directory: mesh-avatar-studio
         run: npm ci
 
       - name: Run engine regression suite
+        if: always()
         working-directory: mesh-avatar-studio
         run: npm test
         continue-on-error: true
 
       - name: Record completed stages
+        continue-on-error: true
         if: always()
         run: |
           {
@@ -84,12 +90,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download all available test artifacts
+        if: always()
         uses: actions/download-artifact@v4
         with:
           path: test-artifacts
         continue-on-error: true
 
       - name: Build detailed machine-readable and human-readable report
+        if: always()
+        continue-on-error: true
         env:
           PREPARE_RESULT: ${{ needs.prepare.result }}
           EYE_MOTION_RESULT: ${{ needs.eye-and-motion-review.result }}
@@ -158,6 +167,8 @@ jobs:
           PY
 
       - name: Publish final report artifact
+        if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: lian-final-test-report
@@ -167,5 +178,6 @@ jobs:
           retention-days: 30
 
       - name: Add final report to workflow summary
+        continue-on-error: true
         if: always()
         run: cat lian-final-test-report.md >> "$GITHUB_STEP_SUMMARY"
